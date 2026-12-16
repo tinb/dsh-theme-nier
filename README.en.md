@@ -8,6 +8,12 @@ A simple theme that brings elements of the NieR:Automata menus to DeepSeek Harne
 | :---: | :---: |
 | [![Warm beige interface with a Lunar Tear in the top right](docs/screenshot-light.png)](docs/screenshot-light.png) | [![Dark olive interface with a Lunar Tear in the top right](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
+## Animated preview
+
+![The startup ring spins, ASCII rain forms the YoRHa emblem, and a diamond moves down the sidebar. A highlight sweeps across a button and 27 dots orbit as the interface switches to dark mode.](docs/demo.gif)
+
+This demo uses placeholders for text and enlarges the 27-dot activity indicator so you can see how the dots move.
+
 ## Details
 
 - **ASCII rain.** Falling characters form the YoRHa emblem, Lunar Tear, Pod 042, Mama, Watcher Crest or Emil. A new design starts about two minutes after the previous one settles.

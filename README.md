@@ -8,6 +8,11 @@
 | :---: | :---: |
 | [![浅色主题，米色主界面和右上角的月之泪字符画](docs/screenshot-light.png)](docs/screenshot-light.png) | [![深色主题，橄榄黑主界面和右上角的月之泪字符画](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
+## 动态演示
+
+![螺旋启动环转动，字符雨汇成 YoRHa 徽章，菱形指针沿侧栏移动。按钮滑过双色高亮，27 点轨道旋转，界面切换至深色模式。](docs/demo.gif)
+
+这段演示用占位图形替代了文字，并放大了 27 点思考指示器，方便看清轨道变化。
 
 ## 界面细节
 
