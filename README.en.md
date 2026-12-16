@@ -2,13 +2,11 @@
 
 [简体中文](README.md) · **English** · [Downloads](https://github.com/tinb/dsh-theme-nier/releases) · [Changelog](CHANGELOG.md)
 
-A fine paper grid, warm beige panels and musical repeat marks bring the menu style of NieR:Automata to DeepSeek Harness. Dark mode keeps the same grid against an olive-black background.
+A simple theme that brings elements of the NieR:Automata menus to DeepSeek Harness.
 
 | Light | Dark |
 | :---: | :---: |
 | [![Warm beige interface with a Lunar Tear in the top right](docs/screenshot-light.png)](docs/screenshot-light.png) | [![Dark olive interface with a Lunar Tear in the top right](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
-
-Personal details and interface text are masked in these previews. Select either image for a full-size view.
 
 ## Details
 
@@ -33,7 +31,7 @@ This installs from the default branch. For a specific version, use the pinned co
 
 ### From a release archive
 
-Download the `.tgz` and matching `.sha256` from the same release. Run the command in the download directory without extracting the archive. For version 1.1.6, use
+Download the `.tgz` and matching `.sha256` from the same release. Open a terminal in the download directory. You can install the archive directly without extracting it. This example uses version 1.1.6.
 
 ```sh
 dsh plugin --profile desktop add ./dsh-theme-nier-1.1.6.tgz
@@ -75,4 +73,4 @@ Original code is licensed under [MIT](LICENSE). This unofficial fan project is i
 
 If you love NieR’s menus and this theme has found a home in your daily DSH setup, consider giving [the project](https://github.com/tinb/dsh-theme-nier) a ⭐ **Star**.
 
-Knowing someone else enjoys these little details keeps me working on them. Thank you!
+Meeting people on GitHub who enjoy the same little details keeps me refining this theme. Thank you!
