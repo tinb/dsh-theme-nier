@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "NieR:Automata theme",
+    "description": "Repaints the interface in the warm beige, low-contrast palette of NieR:Automata's menu system: the Yorha Archive's 0.3rem paper grid on the main canvas, a lens vignette, six rotating ASCII artworks that rain into place in the top right, square-cornered controls, two-tone sliding buttons, hover sweeps on sidebar rows and secondary menus (settings nav and popup menu items), a diamond selection pointer with a musical repeat-sign rule (𝄇) running down the conversation list, an olive corner-bracket frame around the user avatar, and a 27-dot orbital thinking indicator with olive ink and label. The startup splash is themed too, including its loading ring. Switch between light and dark in Settings › General › Appearance; light gives the classic beige menu and dark gives an olive-black variant.",
+    "detail": "docs/DETAIL.md"
+  }
+}

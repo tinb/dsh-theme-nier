@@ -1,0 +1,56 @@
+name: Check and draft release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm run check
+      - id: package
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: verified-theme
+          path: release/${{ steps.package.outputs.version }}/*.tgz*
+          if-no-files-found: error
+
+  draft:
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-theme
+          path: packages
+      - name: Verify checksums and create a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum --check *.tgz.sha256
+          printf '安装 / Install\n\n```sh\ndsh plugin --profile desktop add github:%s#%s\n```\n\n[更新记录 / Changelog](https://github.com/%s/blob/%s/CHANGELOG.md)\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > notes.md
+          gh release create "$GITHUB_REF_NAME" *.tgz *.tgz.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "dsh-theme-nier $GITHUB_REF_NAME" --notes-file notes.md
