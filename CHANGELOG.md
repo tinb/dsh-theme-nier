@@ -1,5 +1,10 @@
 # 更新记录 · Changelog
 
+## 1.1.7
+
+- 移除 `package.json` 中的 `private` 标记，避免采用 DSH 官方索引生成器的市场跳过此版本。主题外观和运行逻辑保持不变。
+- Removed the `private` flag so markets using the DSH index generator can include this version. The theme's appearance and behavior are unchanged.
+
 ## 1.1.6
 
 - 公开包名统一为 `dsh-theme-nier`，同步 Host、Client 和 Cordis 注册信息。

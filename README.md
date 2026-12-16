@@ -32,10 +32,10 @@ dsh plugin --profile desktop add github:tinb/dsh-theme-nier
 
 ### 从安装包安装
 
-从同一条 Release 下载 `.tgz` 和对应的 `.sha256`。在下载目录打开终端，无需解压。以 1.1.6 为例：
+从同一条 Release 下载 `.tgz` 和对应的 `.sha256`。在下载目录打开终端，无需解压。以 1.1.7 为例：
 
 ```sh
-dsh plugin --profile desktop add ./dsh-theme-nier-1.1.6.tgz
+dsh plugin --profile desktop add ./dsh-theme-nier-1.1.7.tgz
 ```
 
 安装后重启对应的 DSH 客户端或 Web 服务，在插件页确认主题已启用。打开 **设置 → 通用 → 外观** 切换明暗模式。

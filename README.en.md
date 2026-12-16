@@ -31,10 +31,10 @@ This installs from the default branch. For a specific version, use the pinned co
 
 ### From a release archive
 
-Download the `.tgz` and matching `.sha256` from the same release. Open a terminal in the download directory. You can install the archive directly without extracting it. This example uses version 1.1.6.
+Download the `.tgz` and matching `.sha256` from the same release. Open a terminal in the download directory. You can install the archive directly without extracting it. This example uses version 1.1.7.
 
 ```sh
-dsh plugin --profile desktop add ./dsh-theme-nier-1.1.6.tgz
+dsh plugin --profile desktop add ./dsh-theme-nier-1.1.7.tgz
 ```
 
 Restart DSH Desktop or the web service and confirm the theme is enabled in Plugins. Switch palettes under **Settings → General → Appearance**.
