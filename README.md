@@ -67,16 +67,16 @@
 
 适用于 DSH 的 Web 界面和使用该界面的 Desktop 客户端。开发和手动检查环境为 Windows 上的 DSH Desktop `0.3.0-rc.2`，插件声明的版本范围为 `^0.3.0-rc.2`。请先停用其他会改写配色或运行指示器的插件，避免样式重叠。
 
-### 从 GitHub 安装
+### 从固定提交安装
 
 在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址。也可以直接运行下面的 Desktop 命令。Web 用户请将 `desktop` 换成 `web`，自定义配置请使用实际名称。
 
 ```text
-github:tinb/dsh-theme-nier
+github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
 ```
 
 安装后重启对应的 DSH 客户端或 Web 服务，在插件页确认主题已启用。打开 **设置 → 通用 → 外观** 切换明暗模式。

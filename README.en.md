@@ -67,16 +67,16 @@ Context compaction uses the native DSH indicator.
 
 The theme targets the DSH web interface, including Desktop. Development and manual checks used DSH Desktop `0.3.0-rc.2` on Windows. The declared DSH range is `^0.3.0-rc.2`. Disable competing themes and status indicator plugins to avoid overlapping styles.
 
-### Install from GitHub
+### Install from a pinned commit
 
 Open **Plugins → Add plugin** and paste the GitHub source below. You can also run the Desktop command in a terminal. Replace `desktop` with `web` or your custom profile name as needed.
 
 ```text
-github:tinb/dsh-theme-nier
+github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
 ```
 
 Restart DSH Desktop or the web service and confirm the theme is enabled in Plugins. Switch palettes under **Settings → General → Appearance**.
