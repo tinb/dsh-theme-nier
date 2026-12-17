@@ -8,8 +8,8 @@
  *      every surface that reads `--dsw-alias-*` adopts the warm beige language.
  *   2. A decorative frame is registered into the `shell.overlay` slot: a lens
  *      vignette and a one-shot boot sweep.
- *   3. A top-right ASCII YoRHa emblem whose characters rain in and settle.
- *   4. A built-in 27-dot 3D orbital thinking indicator decorates
+ *   3. A rotating white flower or local image rendered as ASCII rain.
+ *   4. A built-in eight-cube activity indicator decorates
  *      `[data-chat-running]`, tinted olive.
  *
  * Design references: Hisayoshi Kijima's PlatinumGames UI write-up (flat beige
@@ -545,244 +545,6 @@ window.__ModuleLoader__.load({
     // surfaces (compiled CSS-module names of this DSH build). The sidebar's
     // own solid fill covers it, so visibility stays regional.
 
-    // 60-column pure-ASCII rendition of the YoRHa emblem (swords + wings), generated
-    // from the reference image and used by the top-right character-rain mark.
-    const ASCII_EMBLEM = [
-      "                     -                -",
-      "                    =@               .@-",
-      "                    @+-              ##=",
-      "                   -@-=              @+--",
-      "                   *@:-:     =-     -@+.=",
-      "                   %@:.=    .@#     +@* +",
-      "                  .@@- +    *@==    #@* +",
-      "                  :@@- +    %@.+    %@* +.",
-      "                  :@@- *    @@ +    %@* +:",
-      "                  -@@- +   .@@ +.   @@* =:",
-      "                  =@@- + -.:@@ +.:: @@* =-",
-      "                  +@@- +.@+:@@ =.##.@@* -=",
-      "                  -#@=.=:@%-@@ =-@%.#@#.=:",
-      "                .*#*=-+##+**@@ -#*=**+-=*#+",
-      "                :**@%=@##==@@@ -@:*#%@=@@#*.",
-      "                   .@@+ :#*+@@ -+##. *@#",
-      "                   *@=@= :-:*%-=:-. *@+@=",
-      "            .***-  .%#-#+-+%#:=%%+-+#-%#   =**+",
-      "           =-@@@=*+. *#+**+:@%%#:+**+#+ :+++@@@:-",
-      "           ++*@*-@@* .%@###.*@@=:###@*  #@@:#@=*=",
-      "        .=##*=@@=*@%:@@: .-+@@@%=-. =@@.@@+=@@-+-::.",
-      "      :*@@#==@@@@+=%=**-:  =*@@+- .:-*+=%-+@@@@+-..::.",
-      "    -#%#=:.:*-:=*@#-%%#%@%.=%@@#=:@@%#%%:#@*=:-%@@#+=--.",
-      " .+##+-::...     :@*=@@@@@@#:@%:%@@@@@@=*@.      .-+*****-",
-      ":==.           .#%@-*%+++*%@+--#@%*++*%%::-=          ..-==.",
-      "               #@@= =+     =@*:%-     +@%. :+",
-      "              =@@: --.    -@@@  =:    .*@@= --",
-      "             .@%.:=:      :@@@  +.      :#@* +.",
-      "             %#:-:         #@% .+         -%#:=",
-      "            +%--           -@% =:           =##-",
-      "           -%:              @% +             .+%.",
-      "           :                +%--               .:",
-      "                            .@*",
-      "                             #+",
-      "                             .",
-    ];
-
-    const ASCII_LUNAR_TEAR = [
-      "             :=======-:.",
-      "             .=+++++++++=-:",
-      "              ==+++++===++++-          :::::.",
-      "              -++++++===++=++:    :=====-:  .",
-      "              :+=+**+++++++++=  :+***+=:::-=-",
-      "               +*+***+++++++++ -*****++==+=:",
-      "               +********+*+++=-******+*+*=",
-      "               =*************++*+*******=",
-      "               -**************++++****+-",
-      "               .**************++++***+:        .:-===.",
-      "       :---::   -#***#**#*****+*++**=  :::-=++++***=:",
-      "    :---=+++++-: =*************+***+-=++*****+**+-",
-      "   :----==+++***+--*####*####*************+++++-",
-      " :---===+++*******++*######******####**+++**+-",
-      " :-===++++*************####*##**##**++++**+-",
-      " -====++*****************###*####**++***+:",
-      " :=++++************#**######%####**##*=:",
-      "  :=+++**************####%%#%%##*##+-",
-      "    :=+********##***+++++=++*##*#*",
-      "       :--======--:.::...:. -=-=+%+",
-      "                   :::  :      : :*#-",
-      "               .:::-::::::         -#+",
-      "             ::-----------:.         +*-",
-      "            ::------====--:::         :=+-",
-      "           .--==--==++==-----           :==:",
-      "            -======++++====-:             .--:",
-      "            :======++++===-.                .-:",
-      "             ====++++++==-",
-      "              =+=+++++=-.",
-      "              .===++=-.",
-      "               :=++-:",
-      "                -=:",
-    ];
-
-    const ASCII_POD_042 = [
-      "         =+*###+",
-      "         +#%#***",
-      "         =*##**+",
-      "         =*##**#",
-      "         -*%%%#+",
-      "           =@%",
-      "            %%",
-      "         ---**-----===---------",
-      "        +++++======++++##*******",
-      "       -==++++=======+*#********:",
-      "       :==+++=+=+====++*********:",
-      "       :=============++**++*****-",
-      "        =============++*++++++++-",
-      "        =====+=======++*+++**+++-",
-      "        ===============++*+***+*-",
-      "        ===============+**+++++*=",
-      "        -===========-==+***++++*=",
-      "        -=======-===-=++**+++++*+            :==",
-      "        -===+=======-=++**+++++*+            #%%+",
-      "        -=======-----=+****+++**+        -=++#%%#=+-",
-      "        :=========---=++**++*++++ =+**%@%+-=#%@%*%%@+",
-      "        :====-------=+*########* +%%@%+-- -#%@@%*%%@*",
-      "          --+*+**###%%%@%#=---   +%%@*=*%@%%%%%@@%#-",
-      "            *#%%@@@%%@%@@%*++*++*#%%@@@@@%@*-  %%%%*-",
-      "      *%%%@##@@%##@**%%%@%*#@@%##*%@@%%@#=   -#@%%%%%%:",
-      "     +%%%%#=%%%++*%##%%%%*=#@@##**@@@@%      *%%#***#%*",
-      "     =%%%%%+%%%#+#%#+#@@%@#%@@@###%@@%=      -#%#***#%*",
-      "      =##%@%#%#%#**+=+##%@@%%%@@%#%%%=        +@%%%%%+",
-      "          %%# -#**#*****#%%%@%%=- +%%%       -*%%%%%%:",
-      "          +%%* -- -=++*%%%%%%%     #%#-     =*##**#%=",
-      "          =%#-       -*#####%=  =#%%*     :+*******#",
-      "    -==+#%%#=      :=######*:==%@%@*     -+**+++***-",
-      "     ==-#*-      .-+######= -+-#%#-    :=+*+++++*+",
-      "     = -=       :+***###*:  ----+     -+*++==++*=",
-      "               *#%#*###=            :=+*++++++*:",
-      "            .:=#@@@%%*             =%%%#*++**+",
-      "           *****#@@*-            :=***#@%#**-",
-      "          %%%%%+=+%*-           =#%**++#@%*",
-      "       =%*#%%%=    *@*         -%%= ##%%*-",
-      "       *@ *@=       *%-      -@%+- *%*+@+",
-      "       #@+@%         @#-     #@= =%%+ *@-   -",
-      "    -=++#@@*          --    -@* -@%-  =@#*#++%",
-      "        ==-               =*#+  %%-    **=",
-      "                          -  =*#*-",
-    ];
-
-    const ASCII_MAMA = [
-      "           ::::::::::::.",
-      "        ::::..:::.......:::",
-      "      --::::::::...........::",
-      "    :=-::::.:................::",
-      "    =-::::::..:......=*+:....:.:.",
-      "   +---:::::--.:.....+@%#:....:::::",
-      "  -==-:::::*@%=::.....==+-.:.:.:::::",
-      "  +==-:::::-##%-.::::..:..:....:::::-",
-      "  *==--:::::-=-::::::::::::::::::::-:-",
-      "  *==--:::::::::::::::::::::::::::::---:",
-      "  +===--::::::::::::::::::::::--:.:.:::-=:",
-      "  +====---::::::::::::::::::::--:::::::::---:::::.",
-      "  -+=====---:::::::::::::::----==----===--------:::-:----",
-      "   +=-=====---:::--------:----==+=--==-------======--=++**",
-      "   -=--======---::::-=============----------=======+#++++#",
-      "    +=---======----:-------------==-=======------=+*++*+*+",
-      "    -+=+-:=+=---=========-----::::::::-=+*##=---+**#****=",
-      "     +=++---====-==========-=-----::=+++*++#+++**+*-  -:",
-      "     :=-+=----======----=---------=*#**+++++==****=",
-      "      =--==-------=+===--===-----+###%##*#*+====+*++*=",
-      "      =---=----------===---=====*######%#*#*++++*++++",
-      "      ==--==--------===+**+=-===+###%%%%%*+*+++++*+-",
-      "      ----==---:-=+*##**++**---+##**##%%%@%*++**+-",
-      "      ---=-+--:-+#######**+---+*++=++++**%%%%=",
-      "      --:-===:-**##%%%##%#+++*++++++++:   -+#%*:",
-      "      -=::-=+=+*+++*%@@%%%+++*++++++*        -+=",
-      "      +++====#+=**+=+#@@%%*++**++===+",
-      "      *+**#+==++++++==+%@%%-:+==++=-",
-      "       =++***+++++**====*%%#  :::",
-      "                 -==-:    *@*",
-      "                           -#=",
-    ];
-
-    const ASCII_WATCHER_CREST = [
-      "                             -=",
-      "                             +*",
-      "                             ##",
-      "                            -%+=",
-      "                            #@:*",
-      "                           =@@ ==",
-      "         ::               .%@@: *:                :",
-      "         :*+:             #@@@: -*             :+*:",
-      "          :##=--         *@@@%:  =+         :+*##:",
-      "            #%+-==-:    :*#%@@::-:+:    :-+#@#=+.",
-      "            :%@*: -*  -=+*#*+#=+##*+=:  #@@%+ +:",
-      "             -@@@+=##@@@@%##*:-*#%%@@@%##%+: +=",
-      "              =*#@@@%*****##%%%%##****#%@@%*==",
-      " -==-::::::  :+%@%*+*#@@@@@@@@@@@@@@@%#*+*@@%=      ::--==-",
-      " .-*##+=-:=+=%@%++%@##@-%#- =@@- -#%-@#%@#=+@@%-+%%@%#*#*-.",
-      "    :*%@#*=#@@*=#@#- @=*%  =%@@#- :@++% -%@*=#@@%%*====:",
-      "      :*@#%@@+=@@+  :@=*%  -#@@*-  @*=%   *@%=*@@*-==-",
-      "         =@@+=@@#    *%-%#:  -:  -##-%+    %@@-#@@=:",
-      "   :+==+*@@#:@@@#     *%+*#*+==*##*+%+     %@@%:%@%+====",
-      "   :*+%@@@@%#@@@@%*:   -******##**#*-   -*%@@@@#%@@@@%**",
-      "    -=:-+#%%%#***##=  :=*@@@@%++===-:   +*****#%@%#*-:+-",
-      "     -==-  =*%%%%%#*+--#@@@@@%     =###%%@@@@%#*-  :-=:",
-      "       :--*%%#####%@@@%*=+#@@%  -*%@@@@@%#####%@@+:-:",
-      "         =*-        .-+#%#+=%%:=*@@@#=:         -#+",
-      "          :==--::::::----+%#=#+:*@+::===----------:",
-      "             ::------:::*=-*+:  #*-#@*-:    .:.",
-      "                        =%:##=  -#@@=",
-      "                         @*=@@*  :++",
-      "                        =@%:@@@=",
-      "                        *@%:@@@@+",
-      "                         *=*@@@@@-",
-      "                          +@@@@@@-",
-      "                         +@@@@@@@:",
-      "                         -%@@@@@#",
-      "                          :@@@@@+",
-      "                           =@@@@:",
-      "                            *@@*",
-      "                            :@%",
-      "                             +=",
-    ];
-
-    const ASCII_EMIL = [
-      "                      -=++******+++==-",
-      "                :=+***+==-::     ::---====-",
-      "             =*##+=:                      :=+=:",
-      "           +##=                               ==-",
-      "         **=                                    :=-",
-      "       +*=                                        :=:",
-      "      *+                                            ==",
-      "    -#=                                              =+",
-      "   -#-     =*#****+                      -+***+=      =+",
-      "   #=    -%*++=-==*#                    ##++=+**#+     ==",
-      "  +*     %=-=    + *#                  #*:=   :+-##     +-",
-      "  #:    =@ *     +--%                 :@ +=    -+ @:    -+",
-      " =*      %+:=   -=-%+                  ##:+:   =-=%      +-",
-      " ++     +-#*++++**#=       =-  :=-      *#+*+=+++#=      +=",
-      " +*     +: -==+==-        =@#  +@*       :=+***++ :#-    ++",
-      " =*                        :    :                        *=",
-      " :#    :-                                          =     #-",
-      "  *+    *+           --===++++=++====-::          **    =*",
-      "  :%:    +*-  -+*###%#@*%#=%++@=*%=%#*%*#**+=-  =#=     *-",
-      "   =#     :*%@@@%=#:# # ++ *::# =* #=-#:#-%=@@@%*:     *=",
-      "    +%:     :+%@%+*++*+*+*=+*=#-*=*+**+***#*@%+:      *=",
-      "     =#=       -+*#%*#-#+**=*:%:#=#**#+%#%#+-       =*-",
-      "       **:        :=+*##%%%%%%@@%%%%%##*=:        -**",
-      "        -**-                                    =**:",
-      "          -**=:                              -+*+:",
-      "             =**+-                       :=+**=",
-      "                -++++=--:          :-=+**+=:",
-      "                     -=+++*********++=-",
-    ];
-
-    const ASCII_PLAYLIST = [
-      ASCII_EMBLEM,
-      ASCII_LUNAR_TEAR,
-      ASCII_POD_042,
-      ASCII_MAMA,
-      ASCII_WATCHER_CREST,
-      ASCII_EMIL,
-    ];
-
     // Mathematically concentric 100x100 spiral-ring SVG (centered at 50,50),
     // matching the boot splash spinner in index.js so all rings rotate as one unit.
     const SPINNER_URI = 'url("data:image/svg+xml,' + encodeURIComponent(
@@ -799,6 +561,8 @@ window.__ModuleLoader__.load({
     const PAPER = '.mP3x-q_frame,.mP3x-q_centerCol,.mP3x-q_bottomRow,[class*="_centerCol"],[class*="_bottomRow"]';
     const SIDEBAR = '[data-sidebar-scrollport]';
     const SESSION_ROW = '[data-row-key^="session:"]';
+    const SWEEP_BUTTON = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],.nier-actions button)';
+    const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(.nier-actions button):focus-visible):not(:disabled)';
     const FRAME_CSS = [
       '.nier-frame{position:fixed;inset:0;pointer-events:none;overflow:hidden;',
       '  animation:nier-frame-fade .9s ease both;}',
@@ -822,12 +586,32 @@ window.__ModuleLoader__.load({
       '.nier-frame__boot{position:absolute;left:0;right:0;top:0;height:36%;opacity:0;',
       '  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--dsw-alias-brand-primary-new-colorprimary-new-color) 12%,transparent),transparent);',
       '  animation:nier-frame-boot 2.6s ease-out 1 both;}',
-      // Character-art-width waterfall: a 210px strip in the YoRHa emblem's own
+      // A 210px strip for the flower or custom rain in the
       // top-right seat. It is mounted inside the conversation root's stacking
       // context with z-index:-1: above the base colour and grid, below the UI.
       '.nier-ascii-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}',
       '.nier-ascii{position:fixed;top:0;right:12px;bottom:0;width:210px;opacity:.55;pointer-events:none;contain:strict;transform:translateZ(0);}',
-      '.nier-ascii canvas{display:block;}',
+      'pre.nier-bloom{display:block;width:560px;height:624px;margin:0;padding:0;overflow:hidden;white-space:pre;',
+      '  font:700 10px/12px Consolas,monospace;letter-spacing:calc(6.2px - 1ch);color:var(--nier-olive);background:none;',
+      '  transform-origin:top left;transform:scale(.375,.388889);pointer-events:none;}',
+      '.nier-ascii:has(> .nier-bloom){opacity:.84;}',
+      '.nier-ascii .nier-bloom{margin-top:68px;}',
+      '.nier-sample .nier-bloom{transform-origin:center;transform:scale(.375,.388889);margin:-190px -175px;}',
+      '.nier-options{padding:16px;line-height:1.6;color:var(--nier-olive);}',
+      '.nier-options p{font-size:13px;margin:8px 0;}',
+      '.nier-sample{display:grid;place-items:center;min-height:240px;background:var(--dsw-alias-settings-card-fill);margin:16px 0;}',
+      '.nier-sample canvas{display:block;width:210px;height:210px;}',
+      'body[data-ds-dark-theme] .nier-sample canvas{filter:invert(1);}',
+      '.nier-time{display:flex;align-items:center;gap:8px;margin:10px 0;}',
+      '.nier-time input{margin-left:auto;width:88px;background:transparent;border:1px solid currentColor;color:inherit;padding:4px 6px;}',
+      '.nier-actions{display:flex;align-items:center;gap:18px 8px;flex-wrap:wrap;margin-bottom:18px;',
+      '  --nier-selected-fill:var(--nier-btn-b);--nier-selected-ink:var(--nier-btn-text-hover);}',
+      '.nier-actions button{border:0;padding:6px 12px;cursor:pointer;overflow:visible;}',
+      '.nier-actions button:disabled{cursor:default;}',
+      '.nier-actions button:focus-visible{outline:1px solid var(--nier-olive);outline-offset:3px;}',
+      // Reverse the palette on the selected mode so it still sweeps on hover.
+      '.nier-actions button[aria-pressed=true]{--nier-btn-a:var(--nier-selected-fill);--nier-btn-b:var(--dsw-alias-settings-card-fill);',
+      '  --nier-rule-ink:var(--nier-olive);--nier-btn-text:var(--nier-selected-ink);--nier-btn-text-hover:var(--nier-olive);box-shadow:inset 3px 0 var(--nier-alert);}',
       // NieR-style selection pointer beside the conversation list. The
       // sessionRow keeps a 24px left lane for it, so the row's hover sweep
       // (and its 2px rules) starts after the pointer and never overlaps it.
@@ -853,23 +637,23 @@ window.__ModuleLoader__.load({
       // yorha-archive button language: square, 200%-wide two-tone gradient that
       // slides on hover, 2px rules that grow above/below (translate ±8px),
       // transition .2s linear, disabled dimmed to .6.
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]){position:relative;border-radius:0!important;letter-spacing:.02em;',
+      `${SWEEP_BUTTON}{position:relative;border-radius:0!important;letter-spacing:.02em;`,
       '  background-image:linear-gradient(90deg,var(--nier-btn-a) 50%,var(--nier-btn-a) 50%,var(--nier-btn-b) 50%,var(--nier-btn-b) 100%)!important;',
       '  background-size:200% 100%!important;background-position:0 0!important;',
       '  color:var(--nier-btn-text)!important;',
       '  transition:background-position .2s linear,color .2s linear!important;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::before,:is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::after{content:"";position:absolute;left:0;width:100%;height:0;',
-      '  background:var(--nier-btn-b);transition:height .2s linear,transform .2s linear;pointer-events:none;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::before{top:0;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::after{bottom:0;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]):hover:not(:disabled){background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]):hover:not(:disabled) *{color:var(--nier-btn-text-hover)!important;}',
+      `${SWEEP_BUTTON}::before,${SWEEP_BUTTON}::after{content:"";position:absolute;left:0;width:100%;height:0;`,
+      '  background:var(--nier-rule-ink,var(--nier-btn-b));transition:height .2s linear,transform .2s linear;pointer-events:none;}',
+      `${SWEEP_BUTTON}::before{top:0;}`,
+      `${SWEEP_BUTTON}::after{bottom:0;}`,
+      `${SWEEP_ACTIVE}{background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}`,
+      `${SWEEP_ACTIVE} *{color:var(--nier-btn-text-hover)!important;}`,
       // Keep the Ctrl+N shortcut hint on the New Session button plain (no keycap boxes) and crisp against the hover sweep.
       ':is(button[class*="_newSession"],[class*="_newSessionRow"]) :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i],[class*="key" i]){background:transparent!important;border:0!important;box-shadow:none!important;}',
       ':is(button[class*="_newSession"]:hover:not(:disabled) :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i],[class*="key" i],[class*="hint" i],[class*="accel" i],span:last-of-type),[class*="_newSessionRow"]:hover :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i])){color:var(--dsw-alias-label-primary-inverted)!important;}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]):hover:not(:disabled)::before{height:2px;transform:translateY(-8px);}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]):hover:not(:disabled)::after{height:2px;transform:translateY(8px);}',
-      ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]):disabled{opacity:.6!important;}',
+      `${SWEEP_ACTIVE}::before{height:2px;transform:translateY(-8px);}`,
+      `${SWEEP_ACTIVE}::after{height:2px;transform:translateY(8px);}`,
+      `${SWEEP_BUTTON}:disabled{opacity:.6!important;}`,
       // Square UI surfaces without flattening every status dot and pseudo-element.
       'body.nier-theme :where(button,input,textarea,select,[role="button"],[role="dialog"],[role="menu"],[role="menuitem"],[data-row-key],[data-avatar-status],[class*="_card"],[class*="_panel"],[class*="_popover"],[class*="_composer"]){border-radius:0!important;}',
       // DSH rounds the moving thumb and the avatar image independently of their parents.
@@ -894,7 +678,7 @@ window.__ModuleLoader__.load({
       '  linear-gradient(90deg,var(--nier-olive) 0 20%,transparent 20% 80%,var(--nier-olive) 80% 100%) left 1px bottom 1px/calc(100% - 2px) 1px no-repeat,',
       '  linear-gradient(180deg,var(--nier-olive) 0 20%,transparent 20% 80%,var(--nier-olive) 80% 100%) left 1px top 1px/1px calc(100% - 2px) no-repeat,',
       '  linear-gradient(180deg,var(--nier-olive) 0 20%,transparent 20% 80%,var(--nier-olive) 80% 100%) right 1px top 1px/1px calc(100% - 2px) no-repeat!important;}',
-      // Transcript thinking indicator: olive orbital-canvas ink and olive label.
+      // Transcript thinking indicator: olive canvas ink and olive label.
       '[data-chat-running]{color:var(--nier-olive)!important;',
       '  --dsw-alias-label-shimmer:var(--nier-olive-shimmer)!important;}',
       '[data-chat-running] [class*="_runningText"],',
@@ -935,13 +719,12 @@ window.__ModuleLoader__.load({
       '@media (prefers-reduced-motion:reduce){.nier-frame{animation:none!important}',
       '  .nier-frame__boot{animation:none!important;display:none}',
       '  .nier-pointer,.nier-rules{transition:none!important}',
-      '  :is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"]),:is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::before,:is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"])::after{transition:none!important}',
+      `  ${SWEEP_BUTTON},${SWEEP_BUTTON}::before,${SWEEP_BUTTON}::after{transition:none!important}`,
       '  :is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]),:is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::before,:is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::after{transition:none!important}',
       '  [class*="_spinner"][data-state="ongoing"],[class*="_spinner"][data-state="ongoing"]::before,[class*="_spinner"][data-state="ongoing"]::after{animation:none!important}}',
     ].join('\n');
 
     const ASCII_RAIN_GLYPHS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>\\/|[]{}()=+*#%$&@?!';
-    const ASCII_REFRESH_INTERVAL_MS = 120000;
 
     /** Read the active deep-olive ink written by the theme token layer. */
     function readNierOlive() {
@@ -949,29 +732,400 @@ window.__ModuleLoader__.load({
       return value || '#4e4b42';
     }
 
-    /**
-     * Top-right ASCII artwork display. A waterfall of fixed random glyphs
-     * rains down every column; a slot's correct glyph lands on it and stays,
-     * while wrong glyphs keep falling. Once settled, a periodic waterfall wave
-     * washes the previous artwork down off-screen and rains in the next artwork
-     * from `ASCII_PLAYLIST`. Theme switches recolor a settled canvas without
-     * replaying the rain.
-     */
-    function YorhaAscii() {
+    // Only the converted grid is persisted. The source bitmap never leaves this tab.
+    const ART_KEY = 'dsh-theme-nier.art.v1';
+    const ART_CHANGE = 'dsh-theme-nier:art';
+    const SHADES = ' .:-=+*#%@';
+    const COLS = 60;
+    const ROWS = 30;
+
+    const DEFAULT_SECONDS = 60;
+    const MAX_SECONDS = 86400;
+    const validSeconds = n => Number.isInteger(n) && n >= 1 && n <= MAX_SECONDS;
+
+    function validGrid(rows) {
+      return Array.isArray(rows) && rows.length === ROWS &&
+        rows.every(row => typeof row === 'string' && row.length === COLS &&
+          [...row].every(ch => SHADES.includes(ch))) && rows.some(row => row.trim());
+    }
+
+    function readArt() {
+      let value;
+      try {
+        value = JSON.parse(window.localStorage.getItem(ART_KEY));
+      } catch { /* Invalid or unavailable storage falls back to the flower. */ }
+      // Older installations stored one grid under rows.
+      const grids = Array.isArray(value?.images) ? value.images : [value?.rows];
+      const images = grids.filter(validGrid);
+      return {
+        images, rain: images.length > 0 && value.rain === true,
+        interval: validSeconds(value?.interval) ? value.interval : DEFAULT_SECONDS,
+        rotation: validSeconds(value?.rotation) ? value.rotation : DEFAULT_SECONDS,
+      };
+    }
+
+    // Each missed round adds one ticket. The current image gets none.
+    function createPicker(count) {
+      const weights = Array(count).fill(1);
+      weights[0] = 0;
+      return (random = Math.random) => {
+        if (count <= 1) return 0;
+        let roll = random() * weights.reduce((sum, n) => sum + n, 0);
+        const picked = weights.findIndex(weight => (roll -= weight) < 0);
+        for (let i = 0; i < count; i++) weights[i] = i === picked ? 0 : weights[i] + 1;
+        return picked;
+      };
+    }
+
+    function useArt() {
+      const [art, setArt] = React.useState(readArt);
+      React.useEffect(() => {
+        const sync = e => {
+          if (e?.type === 'storage' && e.key != null && e.key !== ART_KEY) return;
+          const next = readArt();
+          setArt(prev => JSON.stringify(prev.images) === JSON.stringify(next.images)
+            ? { ...next, images: prev.images } : next);
+        };
+        window.addEventListener(ART_CHANGE, sync);
+        window.addEventListener('storage', sync);
+        sync();
+        return () => {
+          window.removeEventListener(ART_CHANGE, sync);
+          window.removeEventListener('storage', sync);
+        };
+      }, []);
+      return art;
+    }
+
+    // Sample the border to distinguish light backgrounds from light subjects.
+    function toAscii(pixels, w, h) {
+      const tones = [];
+      let border = 0, count = 0, transparent = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const luma = (pixels[i] * .2126 + pixels[i+1] * .7152 + pixels[i+2] * .0722) / 255;
+          const alpha = pixels[i+3] / 255;
+          tones.push({ luma, alpha });
+          if (!x || !y || x === w-1 || y === h-1) {
+            border += luma * alpha;
+            transparent += 1 - alpha;
+            count++;
+          }
+        }
+      }
+      const silhouette = transparent > count * .5;
+      const invert = border > (count - transparent) * .5;
+      const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
+      const left = Math.floor((COLS - w) / 2), top = Math.floor((ROWS - h) / 2);
+      tones.forEach(({ luma, alpha }, i) => {
+        const ink = silhouette ? .32 + .68 * (1 - luma) : invert ? 1 - luma : luma;
+        grid[top + Math.floor(i / w)][left + i % w] = SHADES[Math.round(ink * alpha * (SHADES.length - 1))];
+      });
+      return grid.map(row => row.join(''));
+    }
+
+    async function convertImage(file) {
+      const bitmap = await window.createImageBitmap(file);
+      try {
+        const scale = Math.min(COLS / bitmap.width, ROWS * 2 / bitmap.height);
+        const canvas = document.createElement('canvas');
+        const w = Math.max(1, Math.round(bitmap.width * scale));
+        const h = Math.max(1, Math.round(bitmap.height * scale / 2));
+        // Sample square pixels first. Filtering straight to non-square cells
+        // gives horizontal and vertical edges different halos in Chromium.
+        canvas.width = w;
+        canvas.height = h * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bitmap, 0, 0, w, h * 2);
+        const pixels = ctx.getImageData(0, 0, w, h * 2).data;
+        for (let i = 0; i < w * h; i++) {
+          const a = 4 * (i + Math.floor(i / w) * w), b = a + 4 * w;
+          const alpha = pixels[a+3] + pixels[b+3];
+          for (let k = 0; k < 3; k++) {
+            pixels[i*4+k] = alpha ? (pixels[a+k] * pixels[a+3] + pixels[b+k] * pixels[b+3]) / alpha : 0;
+          }
+          pixels[i*4+3] = alpha / 2;
+        }
+        return toAscii(pixels, w, h);
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    // Project a sampled flower onto a 90 x 52 character grid. Positive Z faces
+    // the camera. Tilt the whole projected axis clockwise before scaling to rectangular cells.
+    function createFlowerRenderer() {
+      const cols = 90, rows = 52;
+      const points = [];
+      const { sin, cos, PI, floor } = Math;
+      // Radius, tip height, arch, edge twist, half-width and sweep.
+      const petals = [
+        [73, 62, 6, 6, 25, -.13],
+        [86, 27, 10, -10, 27, .10],
+        [91, -6, 12, -9, 26, -.08],
+        [87, 31, 7, 12, 23, .14],
+        [80, 47, 9, 7, 24, -.08],
+      ];
+      petals.forEach(([radius, height, arch, twist, halfWidth, sweep], i) => {
+        const angle = i * 2 * PI / petals.length - PI / 2 - .13;
+        for (let k = 0; k <= 112; k++) {
+          const t = k / 112;
+          const a = angle + sweep * t * t;
+          const wave = sin(PI * t);
+          const width = halfWidth * Math.pow(wave, .77) * (.52 + .96 * t) * (1 - .36 * t ** 7);
+          for (let j = -32; j <= 32; j++) {
+            const u = j / 32;
+            const side = width * u;
+            const r = radius * t ** 1.13 - 4 * u * u * wave;
+            const fold = (5 * u * u + .85 * cos(9 * u) + twist * u * (1.6 * t)) * wave;
+            const y = height * t + arch * wave + 9 * (1 - t) + fold;
+            const vein = Math.cos(u * 18 + t) * .055 + (Math.abs(u) < .055 ? .17 : 0);
+            const shade = .48 + .35 * t + .25 * u + vein + .07 * sin(i * 5);
+            points.push(r * cos(a) - side * sin(a), y, r * sin(a) + side * cos(a),
+              shade, i + 1);
+          }
+        }
+      });
+      for (let i = 0; i < 7; i++) {
+        const a = i * PI / 3;
+        for (let k = 0; k <= 70; k++) {
+          const t = k / 70, r = i === 6 ? 0 : 10 * t * t;
+          const y = 10 + t * (i === 6 ? 21 : 15 + 3 * sin(i * 7));
+          const w = k > 63 ? 2.3 : .85;
+          for (let j = -4; j <= 4; j++) {
+            points.push(r * cos(a) + w * cos(j), y, r * sin(a) + 4 * t + w * sin(j),
+              k > 63 ? 1 : .28, 8);
+          }
+        }
+      }
+      const tilt = PI / 6;
+      const right = sin(tilt), up = cos(tilt);
+      // View the open corolla from above so the five blades stay distinct.
+      const pitch = PI * .16;
+      const lift = sin(pitch), facing = cos(pitch);
+      const centerX = 41, centerY = 28;
+      const model = new Float32Array(points);
+      const depth = new Float32Array(cols * rows);
+      const surface = new Uint8Array(depth.length);
+      const ink = new Float32Array(depth.length);
+      const glyphs = ' .:-=+*x#%@';
+      return angle => {
+        depth.fill(-Infinity);
+        surface.fill(0);
+        const c = cos(angle), s = sin(angle);
+        for (let i = 0; i < model.length; i += 5) {
+          const x = model[i] * c - model[i+2] * s;
+          const z = model[i] * s + model[i+2] * c;
+          const height = model[i+1] * facing - lift * z;
+          const distance = model[i+1] * lift + facing * z;
+          const col = floor(centerX + (x * up + height * right) / 2.22);
+          const row = floor(centerY + (x * right - height * up) / 4.44);
+          if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+          const p = row * cols + col;
+          if (distance > depth[p]) {
+            depth[p] = distance;
+            surface[p] = model[i+4];
+            ink[p] = model[i+3] + z * .001;
+          }
+        }
+        let output = '';
+        for (let y = 0; y < rows; y++) {
+          const along = (y + .5 - centerY) / up;
+          // A short taper with a flared calyx and a gently swept tip.
+          const t = Math.max(0, along / 17);
+          const stem = centerX - .5 - 2 * along * right - 4.5 * t * t;
+          const radius = .59 + .91 * (1 - t) + 2.6 * Math.max(0, 1 - Math.abs(along + 1) / 4);
+          // Read the grid right to left and mirror the diagonal stem glyph.
+          for (let x = cols - 1; x >= 0; x--) {
+            const p = y * cols + x;
+            const id = surface[p];
+            const stalk = along >= -3 && along <= 17 && Math.abs(x - stem) < radius;
+            if (stalk && depth[p] < 0) {
+              output += t < .16 && x >= stem ? '#' : '\\';
+            } else if (id) {
+              const edge = surface[p-1] !== id || surface[p+1] !== id ||
+                surface[p-cols] !== id || surface[p+cols] !== id;
+              const value = edge && id !== 8 ? (surface[p+cols] ? .24 : .85) : ink[p];
+              output += glyphs[Math.max(1, Math.min(10, Math.round(value * 10)))];
+            } else output += ' ';
+          }
+          if (y < rows - 1) output += '\n';
+        }
+        return output;
+      };
+    }
+
+    function Flower({ rotation = DEFAULT_SECONDS } = {}) {
+      const ref = React.useRef(null);
+      React.useEffect(() => {
+        const el = ref.current;
+        const render = createFlowerRenderer();
+        const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+        const period = rotation * 1000;
+        let timer, phase = 0, last;
+        const tick = () => {
+          const now = performance.now();
+          phase = (phase + now - last) % period;
+          last = now;
+          el.textContent = render(phase * 2 * Math.PI / period);
+        };
+        const sync = () => {
+          window.clearInterval(timer);
+          if (document.hidden) return;
+          if (motion?.matches) phase = 0;
+          last = performance.now();
+          tick();
+          if (!motion?.matches) timer = window.setInterval(tick, 1000 / 24);
+        };
+        sync();
+        motion?.addEventListener('change', sync);
+        document.addEventListener('visibilitychange', sync);
+        return () => {
+          window.clearInterval(timer);
+          motion?.removeEventListener('change', sync);
+          document.removeEventListener('visibilitychange', sync);
+        };
+      }, [rotation]);
+      return h('pre', { ref, className: 'nier-bloom', 'aria-hidden': true });
+    }
+
+    function Artwork() {
+      const { rain, images, rotation, interval } = useArt();
+      return rain ? h(YorhaAscii, { images, interval }) :
+        h('div', { className: 'nier-ascii', 'aria-hidden': true }, h(Flower, { rotation }));
+    }
+
+    // The live renderer positions glyphs individually. Do the same in Settings
+    // so fallback font metrics cannot squeeze or stretch the 210px square.
+    function ArtPreview({ rows }) {
+      const ref = React.useRef(null);
+      React.useEffect(() => {
+        const ctx = ref.current.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, 420, 420);
+        ctx.font = '700 12px "Cascadia Code", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        rows.forEach((row, y) => {
+          for (let x = 0; x < row.length; x++) {
+            if (row[x] !== ' ') ctx.fillText(row[x], x * 7 + 3.5, y * 14 + 7);
+          }
+        });
+      }, [rows]);
+      return h('canvas', { ref, width: 420, height: 420, 'aria-hidden': true });
+    }
+
+    function ArtSettings() {
+      const zh = /^zh/i.test(document.documentElement.lang || window.navigator.language);
+      const t = (cn, en) => zh ? cn : en;
+      const { rain, images, rotation, interval } = useArt();
+      const [notice, notify] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const [index, select] = React.useState(0);
+      const current = Math.max(0, Math.min(index, images.length - 1));
+      const input = React.useRef(null);
+      const request = React.useRef(0);
+      React.useEffect(() => () => { request.current++; }, []);
+
+      function save(patch) {
+        try {
+          const next = { ...readArt(), ...patch };
+          if (!next.images.length) next.rain = false;
+          window.localStorage.setItem(ART_KEY, JSON.stringify(next));
+          window.dispatchEvent(new Event(ART_CHANGE));
+          notify('');
+          return true;
+        } catch {
+          notify(t('无法保存，请检查本地存储空间和权限。', 'Check local storage space and permissions.'));
+          return false;
+        }
+      }
+
+      async function choose(event) {
+        const files = Array.from(event.target.files || []);
+        event.target.value = '';
+        if (!files.length) return;
+        const id = ++request.current;
+        setBusy(true);
+        notify('');
+        const added = [];
+        for (const file of files) {
+          if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) continue;
+          try {
+            const grid = await convertImage(file);
+            if (validGrid(grid)) added.push(grid);
+          } catch { /* Skip unreadable files without discarding valid ones. */ }
+          if (id !== request.current) return;
+        }
+        setBusy(false);
+        const previous = readArt().images;
+        const seen = new Set(previous.map(grid => grid.join('')));
+        const next = previous.slice();
+        for (const grid of added) {
+          const key = grid.join('');
+          if (seen.has(key)) continue;
+          seen.add(key);
+          next.push(grid);
+        }
+        const count = next.length - previous.length;
+        if (count) {
+          if (!save({ images: next, rain: true })) return;
+          select(previous.length);
+        }
+        if (count < files.length) notify(t(
+          '已添加 ' + count + ' 张，跳过重复、空白、超限或不支持的图片。',
+          'Added ' + count + '. Skipped duplicate, empty, oversized or unsupported images.'));
+      }
+
+      const button = (label, onClick, pressed) => h('button', {
+        type: 'button', onClick, disabled: busy, 'aria-pressed': pressed,
+      }, label);
+      const seconds = (key, label, value) => h('label', { className: 'nier-time' },
+        label, h('input', {
+          type: 'number', defaultValue: value, key: key + value, disabled: busy,
+          min: 1, max: MAX_SECONDS, step: 1,
+          onKeyDown: e => { if (e.key === 'Enter') e.currentTarget.blur(); },
+          onBlur: e => {
+            const el = e.currentTarget;
+            const n = el.valueAsNumber;
+            if (!validSeconds(n)) {
+              el.value = value;
+              notify(t('请输入 1 到 86400 之间的整数秒。', 'Enter whole seconds from 1 to 86400.'));
+            } else if (n !== value && !save({ [key]: n })) el.value = value;
+          },
+        }), t('秒', 's'));
+      return h('section', { className: 'nier-options' },
+        h('h3', null, t('右上角装饰', 'Upper-right decoration')),
+        h('div', { className: 'nier-sample' }, rain ? h(ArtPreview, { rows: images[current] }) : h(Flower, { rotation })),
+        rain && h('div', { className: 'nier-actions' },
+          images.length > 1 && button(t('上一张', 'Previous'), () => select((current + images.length - 1) % images.length)),
+          h('span', null, (current + 1) + ' / ' + images.length),
+          images.length > 1 && button(t('下一张', 'Next'), () => select((current + 1) % images.length)),
+          button(t('移除这张', 'Remove image'), () => save({ images: images.filter((_, i) => i !== current) }))),
+        h('div', { className: 'nier-actions' },
+          button(t('旋转白花', 'Spinning flower'), () => save({ rain: false }), !rain),
+          images.length > 0 && button(t('字符雨', 'ASCII rain'), () => save({ rain: true }), rain),
+          button(t('添加图片', 'Add images'), () => input.current.click())),
+        h('input', { ref: input, type: 'file', multiple: true, hidden: true, accept: 'image/png,image/jpeg,image/webp', onChange: choose }),
+        seconds('interval', t('字符画刷新间隔', 'ASCII refresh interval'), interval),
+        seconds('rotation', t('白花旋转一圈', 'Time per flower rotation'), rotation),
+        h('p', null, t('图案成形后开始计时，多张图片随机轮换，不连续重复。旋转用时越长，白花转得越慢。',
+          'The timer starts after the rain settles. Multiple images rotate randomly without consecutive repeats. Longer turns slow the flower.')),
+        h('p', null, t('可多选 PNG、JPEG、WebP，每张最大 5 MB。只在本机保存字符画，不上传原图。移除最后一张会恢复白花。',
+          'Select one or more PNG, JPEG or WebP images up to 5 MB each. Only ASCII grids are stored locally. Removing the last image restores the flower.')),
+        h('div', { role: 'status' }, busy ? t('正在转换…', 'Converting…') : notice));
+    }
+
+    function YorhaAscii({ images, interval = DEFAULT_SECONDS }) {
       const canvasRef = React.useRef(null);
       React.useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-        const cols = ASCII_PLAYLIST.reduce(
-          (maxCols, art) => art.reduce((max, line) => Math.max(max, line.length), maxCols),
-          60,
-        );
-        const maxArtRows = ASCII_PLAYLIST.reduce(
-          (maxRows, art) => Math.max(maxRows, art.length),
-          0,
-        );
+        const cols = COLS;
         const cellW = 3.5;
         const cellH = 7;
         const width = cols * cellW;
@@ -979,8 +1133,7 @@ window.__ModuleLoader__.load({
         const viewW = width;
         let viewH = document.documentElement.clientHeight || window.innerHeight;
         const originY = 80;
-        const anchorCenterY = originY + (ASCII_PLAYLIST[0].length * cellH) / 2;
-        const artBandCssH = Math.ceil(originY + maxArtRows * cellH + 40);
+        const artBandCssH = originY + ROWS * cellH + 40;
         // Even physical sprite dimensions keep half-sizes integer so glyphs
         // blit at 1:1 physical pixel coordinates without subpixel blur.
         const spriteW = Math.ceil(4 * scale) * 2;
@@ -1008,17 +1161,7 @@ window.__ModuleLoader__.load({
 
         // Pre-render all distinct artwork + rain glyphs once per ink change so
         // animation frames blit sprites instead of calling fillText thousands of times.
-        const uniqueSet = new Set();
-        for (let a = 0; a < ASCII_PLAYLIST.length; a += 1) {
-          const art = ASCII_PLAYLIST[a];
-          for (let r = 0; r < art.length; r += 1) {
-            const line = art[r];
-            for (let c = 0; c < line.length; c += 1) {
-              const ch = line[c];
-              if (ch !== ' ') uniqueSet.add(ch);
-            }
-          }
-        }
+        const uniqueSet = new Set(SHADES.slice(1));
         for (let i = 0; i < ASCII_RAIN_GLYPHS.length; i += 1) {
           const ch = ASCII_RAIN_GLYPHS[i];
           if (ch !== ' ') uniqueSet.add(ch);
@@ -1075,8 +1218,8 @@ window.__ModuleLoader__.load({
           }
         };
 
+        const pickNext = createPicker(images.length);
         const buildCells = (art) => {
-          const artOriginY = Math.max(26, Math.round(anchorCenterY - (art.length * cellH) / 2));
           const list = [];
           for (let row = 0; row < art.length; row += 1) {
             const line = art[row];
@@ -1085,7 +1228,7 @@ window.__ModuleLoader__.load({
               if (char === ' ') continue;
               const ox = col * cellW + cellW / 2;
               const oy = row * cellH + cellH / 2;
-              const y = artOriginY + oy;
+              const y = originY + oy;
               list.push({
                 char,
                 sx: glyphMap.has(char) ? glyphMap.get(char) : -1,
@@ -1101,37 +1244,9 @@ window.__ModuleLoader__.load({
           }
           return list;
         };
-        let artIndex = 0;
-        // Per-artwork aging weights: just-played resets to 0 (0% chance next
-        // round), while every unplayed artwork gains +1 weight each round.
-        const artWeights = ASCII_PLAYLIST.map((_, idx) => (idx === artIndex ? 0 : 1));
-        const pickNextArtIndex = () => {
-          if (ASCII_PLAYLIST.length <= 1) return 0;
-          let total = 0;
-          for (let i = 0; i < artWeights.length; i += 1) total += artWeights[i];
-          let roll = Math.random() * total;
-          let picked = artIndex;
-          for (let i = 0; i < artWeights.length; i += 1) {
-            if (artWeights[i] <= 0) continue;
-            roll -= artWeights[i];
-            if (roll < 0) {
-              picked = i;
-              break;
-            }
-          }
-          if (picked === artIndex) {
-            picked = artWeights.findIndex((w) => w > 0);
-            if (picked < 0) picked = 0;
-          }
-          for (let i = 0; i < artWeights.length; i += 1) {
-            artWeights[i] = i === picked ? 0 : artWeights[i] + 1;
-          }
-          return picked;
-        };
-
         let ink = readNierOlive();
         buildAtlas(ink);
-        let cells = buildCells(ASCII_PLAYLIST[artIndex]);
+        let cells = buildCells(images[0]);
         let fallingCells = [];
         let landedCells = [];
         let waitingPrev = [];
@@ -1210,7 +1325,7 @@ window.__ModuleLoader__.load({
               return;
             }
             startCycle(true);
-          }, ASCII_REFRESH_INTERVAL_MS);
+          }, interval * 1000);
         };
 
         const finishCycle = () => {
@@ -1384,8 +1499,7 @@ window.__ModuleLoader__.load({
               cell.fadeDist = Math.max(120, curFadeBase - cell.y);
             }
             waitingPrev.sort((a, b) => b.washAt - a.washAt);
-            artIndex = pickNextArtIndex();
-            cells = buildCells(ASCII_PLAYLIST[artIndex]);
+            cells = buildCells(images[pickNext()]);
           } else {
             waitingPrev = [];
             washingPrev = [];
@@ -1523,7 +1637,7 @@ window.__ModuleLoader__.load({
           atlasCanvas.height = 0;
           releaseSettledCanvas();
         };
-      }, []);
+      }, [images, interval]);
       return h('div', { className: 'nier-ascii', 'aria-hidden': 'true' },
         h('canvas', { ref: canvasRef }),
       );
@@ -1904,7 +2018,7 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Mounts the character-art canvas inside the conversation root's stacking
+     * Mounts the flower or character-art canvas inside the conversation root's stacking
      * context, in a layer below its children: base colour -> grid -> ascii ->
      * everything else. A single plain-DOM host element is reused and re-attached
      * across `.an3WzG_root` remounts so switching sessions does not remount
@@ -1952,7 +2066,7 @@ window.__ModuleLoader__.load({
         };
       }, []);
       if (!host) return null;
-      return ReactDOM.createPortal(h(YorhaAscii), host);
+      return ReactDOM.createPortal(h(Artwork), host);
     }
 
     function Frame() {
@@ -1971,612 +2085,370 @@ window.__ModuleLoader__.load({
     }
 
 
-    // --- 27-dot 3D orbital thinking indicator ------------------------------
-    // Rewritten Canvas 2D renderer. The DSH DOM adapter is documented separately.
-
-    const TAU = Math.PI * 2;
-    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-    const ISO_YAW = Math.PI / 4;
-    const ISO_PITCH = Math.atan(Math.SQRT1_2);
-    const STATIC_TIME = {
-      thinking: 0.9,
-      searching: 0.75,
-      working: 1.05,
-      connecting: 0.7,
-      compacting: 0.85,
-    };
-
-    function clamp01(value) {
-      return value <= 0 ? 0 : value >= 1 ? 1 : value;
+    // --- Eight-cube activity indicator ------------------------------------
+    // Right-handed coordinates, with +Y up and +Z towards the viewer.
+    function rotateCubePoint(p, axis, angle) {
+      const i = (axis + 1) % 3, j = (axis + 2) % 3;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const q = p.slice();
+      q[i] = p[i] * c - p[j] * s;
+      q[j] = p[i] * s + p[j] * c;
+      return q;
     }
 
-    function clampRange(value, min, max) {
-      return value < min ? min : value > max ? max : value;
+    const cubeCorners = Array.from({ length: 8 }, (_, i) =>
+      [0, 1, 2].map(axis => (i & (1 << axis)) ? 1 : -1));
+
+    // Each beat ends with a short hold. A slice coasts to rest, while the
+    // assembled cube accelerates into a hard stop at each quarter turn.
+    const TURN_BEAT = .81;
+    const TURN_DURATION = .69;
+    const BALL_SCALE = Math.cbrt(.5);
+
+    function sliceTurn(t) {
+      return 1 - (1 - Math.min(1, t / TURN_DURATION)) ** 3;
     }
 
-    function smoothstep(value) {
-      const t = clamp01(value);
-      return t * t * (3 - 2 * t);
+    function workSpin(seconds) {
+      const beat = Math.floor(seconds / TURN_BEAT);
+      const t = Math.min(1, (seconds - beat * TURN_BEAT) / TURN_DURATION);
+      return (beat + t * t) * Math.PI / 2;
     }
 
-    function smootherstep(value) {
-      const t = clamp01(value);
-      return t * t * t * (t * (t * 6 - 15) + 10);
-    }
-
-    function easeInOutCubic(value) {
-      const t = clamp01(value);
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-
-    function easeOutBack(value, overshoot) {
-      const t = clamp01(value) - 1;
-      const k = overshoot === undefined ? 0.75 : overshoot;
-      return 1 + t * t * ((k + 1) * t + k);
-    }
-
-    function lerpScalar(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function lerpVec3(a, b, t) {
-      return [
-        a[0] + (b[0] - a[0]) * t,
-        a[1] + (b[1] - a[1]) * t,
-        a[2] + (b[2] - a[2]) * t,
-      ];
-    }
-
-    function normalizeVec3(v) {
-      const len = Math.hypot(v[0], v[1], v[2]);
-      if (len < 1e-6) return [0, 1, 0];
-      return [v[0] / len, v[1] / len, v[2] / len];
-    }
-
-    function rotateXYZ(point, rx, ry, rz) {
-      const [x0, y0, z0] = point;
-      const cx = Math.cos(rx);
-      const sx = Math.sin(rx);
-      const y1 = y0 * cx - z0 * sx;
-      const z1 = y0 * sx + z0 * cx;
-
-      const cy = Math.cos(ry);
-      const sy = Math.sin(ry);
-      const x2 = x0 * cy + z1 * sy;
-      const z2 = -x0 * sy + z1 * cy;
-
-      const cz = Math.cos(rz);
-      const sz = Math.sin(rz);
-      const x3 = x2 * cz - y1 * sz;
-      const y3 = x2 * sz + y1 * cz;
-      return [x3, y3, z2];
-    }
-
-    function hash01(seed) {
-      let h = (Math.imul(seed | 0, 0x45d9f3b) ^ 0x27d4eb2d) >>> 0;
-      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
-      h = (h ^ (h >>> 16)) >>> 0;
-      return h / 4294967296;
-    }
-
-    /**
-     * Build the 27-node 3x3x3 lattice, its matched Fibonacci-sphere counterpart,
-     * and an ordered outer-shell tour for the searching probe.
-     */
-    function buildOrbitalNodes() {
-      const invSqrt3 = 1 / Math.sqrt(3);
-      const nodes = [];
-      const outerIndices = [];
-      let originIndex = -1;
-
-      for (let ix = -1; ix <= 1; ix += 1) {
-        for (let iy = -1; iy <= 1; iy += 1) {
-          for (let iz = -1; iz <= 1; iz += 1) {
-            const shell = ix * ix + iy * iy + iz * iz;
-            const lattice = rotateXYZ(
-              [ix * invSqrt3, iy * invSqrt3, iz * invSqrt3],
-              ISO_PITCH,
-              ISO_YAW,
-              0,
-            );
-            const idx = nodes.length;
-            nodes.push({
-              grid: [ix, iy, iz],
-              shell,
-              lattice,
-              sphere: [0, 0, 0],
-            });
-            if (shell === 0) originIndex = idx;
-            else outerIndices.push(idx);
+    function cubeMotion(random = Math.random) {
+      const pick = n => Math.floor(random() * n);
+      let turn = -1, axis = pick(3), side, direction;
+      // A hop can follow an edge, a face diagonal or a space diagonal.
+      // Keep endpoints in model space so the entire trail rotates with the cubes.
+      const hop = .54;
+      const from = pick(8);
+      const route = [{ a: from, b: (from + 1 + pick(7)) % 8, step: 0 }];
+      return (state, seconds, azimuth = 0) => {
+        const line = state === 'connecting';
+        const search = state === 'searching';
+        const puzzle = state === 'thinking';
+        const working = state === 'working';
+        const yaw = line ? -.16 : azimuth + (working ? -.61 : search ? -.48 : -.67);
+        const pitch = line ? .27 : working ? .46 : search ? .38 : .52;
+        // The whole assembly turns about its center before camera projection.
+        // A completed X/Y/Z sequence is a quarter turn about Y, so four
+        // sequences restore the initial orientation of every individual block.
+        const spin = working ? workSpin(seconds) : 0;
+        const quarter = Math.PI / 2;
+        const completed = Math.floor(spin / quarter);
+        const view = p => {
+          if (working) {
+            p = rotateCubePoint(p, 1, (Math.floor(completed / 3) % 4) * quarter);
+            for (let i = 0; i < completed % 3; i++) p = rotateCubePoint(p, i, quarter);
+            p = rotateCubePoint(p, completed % 3, spin - completed * quarter);
+          }
+          return rotateCubePoint(rotateCubePoint(p, 1, yaw), 0, pitch);
+        };
+        const half = line ? 1.64 : search ? 1.59 : 2.48;
+        const spacing = search ? 4.05 : 2.76;
+        let angle = 0, marker = null;
+        if (puzzle) {
+          const phase = seconds / TURN_BEAT;
+          if (turn !== Math.floor(phase)) {
+            turn = Math.floor(phase);
+            axis = (axis + 1 + pick(2)) % 3;
+            side = pick(2) ? 1 : -1;
+            direction = pick(2) ? 1 : -1;
+          }
+          // All four blocks in a slice share a pivot. A completed quarter
+          // turn restores the same occupied cells, so no reset is visible.
+          angle = direction * Math.PI / 2 * sliceTurn(seconds - turn * TURN_BEAT);
+        }
+        let active = -1;
+        const trail = [];
+        if (search) {
+          const phase = seconds / hop + .5;
+          const oldest = Math.max(.5, phase - ACTIVITY_SPEED / hop);
+          let leg = route[route.length - 1];
+          while (leg.step < Math.floor(phase)) {
+            const choices = cubeCorners.map((_, i) => i).filter(i => i !== leg.a && i !== leg.b);
+            leg = { a: leg.b, b: choices[pick(choices.length)], step: leg.step + 1 };
+            route.push(leg);
+            if (route[0].step + 1 <= oldest) route.shift();
+          }
+          const point = ({ a, b }, u) => view(cubeCorners[a].map((v, i) =>
+            spacing * (v + (cubeCorners[b][i] - v) * u)));
+          const u = phase - leg.step;
+          marker = point(leg, u);
+          // The first face crossing occurs at the same fraction on every axis.
+          const distance = half / (2 * spacing);
+          if (u <= distance) active = leg.a;
+          else if (u >= 1 - distance) active = leg.b;
+          for (const part of route) {
+            const start = Math.max(distance, oldest - part.step);
+            const end = Math.min(1 - distance, phase - part.step);
+            if (start >= end) continue;
+            const age = (phase - part.step - end) * hop / ACTIVITY_SPEED;
+            trail.push({ start: point(part, start), end: point(part, end), strength: 1 - age });
           }
         }
-      }
 
-      const fibCount = outerIndices.length;
-      const fibPoints = [];
-      for (let k = 0; k < fibCount; k += 1) {
-        const y = 1 - (2 * (k + 0.5)) / fibCount;
-        const r = Math.sqrt(Math.max(0, 1 - y * y));
-        const theta = k * GOLDEN_ANGLE;
-        fibPoints.push([r * Math.cos(theta), y, r * Math.sin(theta)]);
-      }
-
-      // Greedy dot-product pairing minimizes path crossings between lattice and sphere.
-      const usedFib = new Set();
-      for (let i = 0; i < outerIndices.length; i += 1) {
-        const nodeIdx = outerIndices[i];
-        const dir = normalizeVec3(nodes[nodeIdx].lattice);
-        let bestFib = 0;
-        let bestScore = -Infinity;
-        for (let k = 0; k < fibPoints.length; k += 1) {
-          if (usedFib.has(k)) continue;
-          const p = fibPoints[k];
-          const score = dir[0] * p[0] + dir[1] * p[1] + dir[2] * p[2];
-          if (score > bestScore) {
-            bestScore = score;
-            bestFib = k;
-          }
-        }
-        usedFib.add(bestFib);
-        nodes[nodeIdx].sphere = fibPoints[bestFib];
-      }
-      if (originIndex >= 0) nodes[originIndex].sphere = [0, 0, 0];
-
-      // Build a greedy nearest-neighbor tour across the 26 outer grid nodes.
-      const remaining = new Set(outerIndices);
-      const outerTour = [];
-      let current = outerIndices[0];
-      remaining.delete(current);
-      outerTour.push(current);
-      while (remaining.size > 0) {
-        const cg = nodes[current].grid;
-        let nextNode = -1;
-        let bestDist = Infinity;
-        for (const candidate of remaining) {
-          const g = nodes[candidate].grid;
-          const dist = Math.hypot(g[0] - cg[0], g[1] - cg[1], g[2] - cg[2]);
-          if (dist < bestDist) {
-            bestDist = dist;
-            nextNode = candidate;
-          }
-        }
-        remaining.delete(nextNode);
-        outerTour.push(nextNode);
-        current = nextNode;
-      }
-
-      return { nodes, outerIndices, outerTour };
-    }
-
-    const ORBITAL_MODEL = buildOrbitalNodes();
-
-    function makeDot(pos, rBoost, aBoost, fade) {
-      return {
-        x: pos[0],
-        y: pos[1],
-        z: pos[2],
-        rBoost: rBoost || 0,
-        aBoost: aBoost || 0,
-        fade: fade === undefined ? 1 : fade,
-      };
-    }
-
-    function sampleThinking(t) {
-      const { nodes } = ORBITAL_MODEL;
-      const stepDur = 0.85;
-      const shiftDur = 0.20;
-      const step = Math.floor(t / stepDur);
-      const shiftU = easeOutBack(clamp01((t - step * stepDur) / shiftDur), 0.35);
-      const angleForStep = (s) => [
-        (hash01(s * 11 + 1) - 0.5) * 1.24,
-        (hash01(s * 17 + 3) - 0.5) * 1.44,
-        (hash01(s * 23 + 5) - 0.5) * 0.76,
-      ];
-      const prevLook = angleForStep(step);
-      const nextLook = angleForStep(step + 1);
-      const lookRx = lerpScalar(prevLook[0], nextLook[0], shiftU);
-      const lookRy = lerpScalar(prevLook[1], nextLook[1], shiftU);
-      const lookRz = lerpScalar(prevLook[2], nextLook[2], shiftU);
-
-      const baseRx = 0.28 + 0.08 * Math.sin(t * 0.41) + lookRx;
-      const baseRy = t * 0.24 + lookRy;
-      const baseRz = 0.06 * Math.cos(t * 0.31) + lookRz;
-      const breath = 1 + 0.055 * Math.sin(t * 2.2);
-
-      const primary = nodes.map((node, i) => {
-        const freq = 1.2 + 0.6 * hash01(i + 10);
-        const phase = hash01(i + 50) * TAU;
-        const drift = 0.028;
-        const sp = node.sphere;
-        const local = [
-          sp[0] * breath + drift * Math.sin(t * freq + phase),
-          sp[1] * breath + drift * Math.sin(t * freq * 1.13 + phase * 1.4),
-          sp[2] * breath + drift * Math.sin(t * freq * 0.89 + phase * 1.9),
-        ];
-        const rotated = rotateXYZ(local, baseRx, baseRy, baseRz);
-        const wave = 0.5 + 0.5 * Math.sin(t * 2.6 - sp[1] * 2.4 + sp[0] * 1.4);
-        return makeDot(rotated, 0.25 * wave, 0.22 * wave, 1);
-      });
-      return { primary, extras: [] };
-    }
-
-    function sampleSearching(t) {
-      const { nodes, outerTour } = ORBITAL_MODEL;
-      const tourLen = outerTour.length;
-      const hopPeriod = 0.24;
-      const hopIdx = Math.floor(t / hopPeriod);
-      const frac = (t - hopIdx * hopPeriod) / hopPeriod;
-      const hopU = easeInOutCubic(clamp01(frac / 0.78));
-
-      const fromIdx = outerTour[hopIdx % tourLen];
-      const toIdx = outerTour[(hopIdx + 1) % tourLen];
-      const fromPos = nodes[fromIdx].sphere;
-      const toPos = nodes[toIdx].sphere;
-
-      const mid = lerpVec3(fromPos, toPos, hopU);
-      const midNormal = normalizeVec3(mid);
-      const arcLift = 0.18 * Math.sin(Math.PI * hopU);
-      const probeLocal = [
-        mid[0] + midNormal[0] * arcLift,
-        mid[1] + midNormal[1] * arcLift,
-        mid[2] + midNormal[2] * arcLift,
-      ];
-
-      const trail = new Array(nodes.length).fill(0);
-      for (let k = 0; k < 6; k += 1) {
-        const pastStep = hopIdx - k;
-        if (pastStep < 0) break;
-        const visitedIdx = outerTour[pastStep % tourLen];
-        const age = Math.max(0, t - pastStep * hopPeriod);
-        const glow = Math.exp(-age / 0.55);
-        if (glow > trail[visitedIdx]) trail[visitedIdx] = glow;
-      }
-
-      const rx = 0.34 + 0.06 * Math.sin(t * 0.6);
-      const ry = t * 0.425;
-      const rz = 0.05 * Math.sin(t * 0.45);
-
-      const primary = nodes.map((node, i) => {
-        const rotated = rotateXYZ(node.sphere, rx, ry, rz);
-        const glow = trail[i];
-        return makeDot(rotated, 0.25 * glow, 0.35 * glow, 0.72 + 0.28 * glow);
-      });
-      const probeRotated = rotateXYZ(probeLocal, rx, ry, rz);
-      return {
-        primary,
-        extras: [makeDot(probeRotated, 0.65, 0.85, 1)],
-      };
-    }
-
-    function sampleWorking(t) {
-      const { nodes } = ORBITAL_MODEL;
-      const halfPeriod = 1.3;
-      const holdDur = 0.45;
-      const morphDur = halfPeriod - holdDur;
-      const cyclePos = t % (halfPeriod * 2);
-      const halfIdx = Math.floor(cyclePos / halfPeriod);
-      const localT = cyclePos - halfIdx * halfPeriod;
-      const rawMorph = localT < holdDur ? 0 : smootherstep((localT - holdDur) / morphDur);
-      const toSphere = halfIdx === 0 ? rawMorph : 1 - rawMorph;
-
-      const rx = 0.26 + 0.08 * Math.cos(t * 0.5);
-      const ry = t * 0.42;
-      const rz = 0.05 * Math.sin(t * 0.37);
-      const swell = Math.sin(Math.PI * rawMorph);
-
-      const primary = nodes.map((node) => {
-        const local = lerpVec3(node.lattice, node.sphere, toSphere);
-        const rotated = rotateXYZ(local, rx, ry, rz);
-        return makeDot(rotated, 0.18 * swell, 0.24 * swell, 1);
-      });
-      return { primary, extras: [] };
-    }
-
-    function sampleConnecting(t) {
-      const { nodes, outerIndices } = ORBITAL_MODEL;
-      const cycle = 1.8;
-      const episode = Math.floor(t / cycle);
-      const phase = (t - episode * cycle) / cycle;
-
-      const pickOuter = (seed) => outerIndices[Math.floor(hash01(seed) * outerIndices.length) % outerIndices.length];
-      const idxA = pickOuter(episode * 13 + 3);
-      let idxB = pickOuter((episode + 1) * 13 + 7);
-      if (idxB === idxA) idxB = outerIndices[(outerIndices.indexOf(idxA) + 7) % outerIndices.length];
-
-      const posA = nodes[idxA].sphere;
-      const posB = nodes[idxB].sphere;
-      const midNorm = normalizeVec3(lerpVec3(posA, posB, 0.5));
-      const ctrl = [midNorm[0] * 1.18, midNorm[1] * 1.18, midNorm[2] * 1.18];
-
-      const rx = 0.3 + 0.05 * Math.sin(t * 0.5);
-      const ry = t * 0.31;
-      const rz = 0.04 * Math.cos(t * 0.42);
-      const waveRadius = phase * 2.3;
-
-      const primary = nodes.map((node, i) => {
-        const sp = node.sphere;
-        const d = Math.hypot(sp[0] - posA[0], sp[1] - posA[1], sp[2] - posA[2]);
-        const band = Math.exp(-Math.pow((d - waveRadius) / 0.34, 2));
-        const anchorBonus = i === idxA ? (1 - phase) * 0.55 : i === idxB ? smoothstep((phase - 0.55) / 0.45) * 0.55 : 0;
-        const highlight = Math.max(band, anchorBonus);
-        const rotated = rotateXYZ(sp, rx, ry, rz);
-        return makeDot(rotated, 0.32 * highlight, 0.48 * highlight, 0.68 + 0.32 * highlight);
-      });
-
-      const extras = [];
-      for (let k = 0; k < 3; k += 1) {
-        const sp = phase * 1.15 - k * 0.09;
-        if (sp <= 0 || sp >= 1) continue;
-        const oneMinus = 1 - sp;
-        const sparkPos = [
-          oneMinus * oneMinus * posA[0] + 2 * oneMinus * sp * ctrl[0] + sp * sp * posB[0],
-          oneMinus * oneMinus * posA[1] + 2 * oneMinus * sp * ctrl[1] + sp * sp * posB[1],
-          oneMinus * oneMinus * posA[2] + 2 * oneMinus * sp * ctrl[2] + sp * sp * posB[2],
-        ];
-        const rotated = rotateXYZ(sparkPos, rx, ry, rz);
-        extras.push(makeDot(rotated, -0.25, 0.8, Math.sin(Math.PI * sp)));
-      }
-
-      return { primary, extras };
-    }
-
-    function sampleCompacting(t) {
-      const { nodes } = ORBITAL_MODEL;
-      const invSqrt3 = 1 / Math.sqrt(3);
-      const cycle = 2.4;
-      const phase = (t % cycle) / cycle;
-
-      const axisScales = [1, 1, 1];
-      let outerFade = 1;
-      let centerPulse = 0;
-
-      if (phase < 0.55) {
-        const sx = smoothstep((phase - 0.05) / 0.17);
-        const sy = smoothstep((phase - 0.20) / 0.17);
-        const sz = smoothstep((phase - 0.35) / 0.17);
-        axisScales[0] = lerpScalar(1, 0.14, sx);
-        axisScales[1] = lerpScalar(1, 0.14, sy);
-        axisScales[2] = lerpScalar(1, 0.14, sz);
-        outerFade = lerpScalar(1, 0.28, (sx + sy + sz) / 3);
-      } else if (phase < 0.72) {
-        axisScales[0] = 0.14;
-        axisScales[1] = 0.14;
-        axisScales[2] = 0.14;
-        outerFade = 0.28;
-        centerPulse = Math.sin(((phase - 0.55) / 0.17) * Math.PI);
-      } else {
-        const reboundU = (phase - 0.72) / 0.28;
-        const rebound = easeOutBack(reboundU, 0.75);
-        const scale = lerpScalar(0.14, 1, rebound);
-        axisScales[0] = scale;
-        axisScales[1] = scale;
-        axisScales[2] = scale;
-        outerFade = lerpScalar(0.28, 1, smoothstep(reboundU));
-      }
-
-      const rx = 0.35;
-      const ry = t * 0.525;
-      const rz = 0.08 * Math.sin(t * 0.7);
-
-      const primary = nodes.map((node) => {
-        const g = node.grid;
-        const scaled = [
-          g[0] * invSqrt3 * axisScales[0],
-          g[1] * invSqrt3 * axisScales[1],
-          g[2] * invSqrt3 * axisScales[2],
-        ];
-        const iso = rotateXYZ(scaled, ISO_PITCH, ISO_YAW, 0);
-        const rotated = rotateXYZ(iso, rx, ry, rz);
-        if (node.shell === 0) {
-          return makeDot(rotated, 0.85 * centerPulse, 0.8 * centerPulse, 1);
-        }
-        return makeDot(rotated, 0, 0, outerFade);
-      });
-
-      return { primary, extras: [] };
-    }
-
-    function sampleState(state, t) {
-      switch (state) {
-        case 'searching':
-          return sampleSearching(t);
-        case 'working':
-          return sampleWorking(t);
-        case 'connecting':
-          return sampleConnecting(t);
-        case 'compacting':
-          return sampleCompacting(t);
-        case 'thinking':
-        default:
-          return sampleThinking(t);
-      }
-    }
-
-    function projectDots(sample, size, entranceRamp) {
-      const center = size / 2;
-      const fov = 4.6;
-      const scaleRatio = size / 20;
-      const entranceScale = lerpScalar(0.68, 1, entranceRamp);
-      const entranceAlpha = lerpScalar(0.65, 1, entranceRamp);
-      const projected = [];
-
-      const pushDot = (dot) => {
-        const denom = Math.max(0.5, fov - dot.z);
-        const projScale = size * 0.41 * (fov / denom) * entranceScale;
-        const px = center + dot.x * projScale;
-        const py = center - dot.y * projScale;
-        const depth = clamp01((dot.z + 1) / 2);
-        const radius = clampRange(
-          (0.46 + 0.68 * Math.pow(depth, 0.85) + dot.rBoost * 0.45) * scaleRatio,
-          0.35,
-          size * 0.14,
-        );
-        const backDim = size <= 22 ? lerpScalar(0.62, 1, smoothstep(depth / 0.45)) : 1;
-        const alpha = clamp01(
-          (0.15 + 0.85 * Math.pow(depth, 1.65) + dot.aBoost * 0.55) * dot.fade * entranceAlpha * backDim,
-        );
-        if (alpha >= 0.02) {
-          projected.push({ x: px, y: py, z: dot.z, r: radius, a: alpha });
-        }
-      };
-
-      for (let i = 0; i < sample.primary.length; i += 1) pushDot(sample.primary[i]);
-      for (let i = 0; i < sample.extras.length; i += 1) pushDot(sample.extras[i]);
-
-      projected.sort((a, b) => a.z - b.z);
-      return projected;
-    }
-
-    function createOrbitalIndicator(opts) {
-      const options = opts || {};
-      const size = options.size || 20;
-      let currentState = options.state || 'thinking';
-      let currentColor = options.color || '';
-
-      const canvas = document.createElement('canvas');
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', currentState);
-      if (currentColor) canvas.style.color = currentColor;
-      canvas.style.width = size + 'px';
-      canvas.style.height = size + 'px';
-      canvas.style.display = 'block';
-
-      const reduced = typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const animated = options.animated !== false && !reduced;
-      const ctx2d = canvas.getContext('2d');
-
-      let transition = null;
-      let lastFrameMs = null;
-      let elapsedSec = 0;
-      let rafId = 0;
-      let alive = true;
-
-      function syncCanvasSize() {
-        const dpr = clampRange(window.devicePixelRatio || 1, 1, 3);
-        const px = Math.max(1, Math.round(size * dpr));
-        if (canvas.width !== px || canvas.height !== px) {
-          canvas.width = px;
-          canvas.height = px;
-        }
-        return dpr;
-      }
-
-      function computeSample(tSec) {
-        if (!transition) return sampleState(currentState, tSec);
-        const rawP = (tSec - transition.startSec) / transition.duration;
-        if (rawP >= 1) {
-          transition = null;
-          return sampleState(currentState, tSec);
-        }
-        const p = easeInOutCubic(rawP);
-        const fromSample = sampleState(transition.from, tSec);
-        const toSample = sampleState(transition.to, tSec);
-        const primary = toSample.primary.map((toDot, i) => {
-          const fromDot = fromSample.primary[i];
-          return {
-            x: lerpScalar(fromDot.x, toDot.x, p),
-            y: lerpScalar(fromDot.y, toDot.y, p),
-            z: lerpScalar(fromDot.z, toDot.z, p),
-            rBoost: lerpScalar(fromDot.rBoost, toDot.rBoost, p),
-            aBoost: lerpScalar(fromDot.aBoost, toDot.aBoost, p),
-            fade: lerpScalar(fromDot.fade, toDot.fade, p),
-          };
+        // Cubic ease-out on release, cubic ease-in on return. The incoming
+        // block stops on contact as the opposite one takes its full velocity.
+        const beat = seconds / .81;
+        const phase = beat - Math.floor(beat);
+        const swing = (Math.floor(beat) % 2 ? -1 : 1) * (1 - Math.abs(2 * phase - 1) ** 3);
+        const cubes = cubeCorners.map((sign, index) => {
+          const moving = puzzle && sign[axis] === side;
+          const transform = p => view(moving ? rotateCubePoint(p, axis, angle) : p);
+          const offset = line ? (index - 3.5) * 3.36 +
+            (index === 0 ? -5.6 * Math.max(0, swing) : index === 7 ? 5.6 * Math.max(0, -swing) : 0) : 0;
+          const center = line ? [offset, 0, 0] : transform(sign.map(v => v * spacing));
+          const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(transform);
+          // Draw the far slice first even while the two layers are misaligned.
+          const slice = puzzle ? sign[axis] * Math.sign(view([0, 1, 2].map(i => +(i === axis)))[2]) : 0;
+          const block = projectBlock(center, axes, half, slice);
+          block.index = index;
+          block.glow = index === active ? 1 : 0;
+          return block;
         });
-        const extras = [];
-        for (let i = 0; i < fromSample.extras.length; i += 1) {
-          const d = fromSample.extras[i];
-          extras.push({ ...d, fade: d.fade * (1 - p) });
-        }
-        for (let i = 0; i < toSample.extras.length; i += 1) {
-          const d = toSample.extras[i];
-          extras.push({ ...d, fade: d.fade * p });
-        }
-        return { primary, extras };
+        cubes.sort((a, b) => a.slice - b.slice || a.center[2] - b.center[2]);
+        return { cubes, marker, trail, markerOpacity: search && active < 0 ? 1 : 0, width: line ? 40 : 20 };
+      };
+    }
+
+    function projectBlock(center, axes, half, slice) {
+      const vertices = cubeCorners.map(corner => {
+        const delta = [0, 1, 2].map(k => half * (
+          axes[0][k] * corner[0] + axes[1][k] * corner[1] + axes[2][k] * corner[2]
+        ));
+        return delta.map((v, k) => center[k] + v);
+      });
+      const faces = [];
+      for (let k = 0; k < 3; k++) {
+        const normal = axes[k];
+        const front = normal[2] > 0;
+        if (Math.abs(normal[2]) < .001) continue;
+        const base = front ? 1 << k : 0;
+        const u = 1 << ((k + 1) % 3), v = 1 << ((k + 2) % 3);
+        const light = (front ? 1 : -1) * (-.52 * normal[0] + .8 * normal[1] + .29 * normal[2]);
+        faces.push({ corners: [base, base | u, base | u | v, base | v], light });
       }
+      return { center, axes, half, vertices, faces, slice };
+    }
 
-      function paintFrame(tSec, entranceRamp) {
-        if (!ctx2d) return;
-        const dpr = syncCanvasSize();
-        const sample = computeSample(tSec);
-        const dots = projectDots(sample, size, entranceRamp);
-        const ink = currentColor
-          || (typeof window.getComputedStyle === 'function' ? window.getComputedStyle(canvas).color : '')
-          || '#4e4b42';
-
-        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx2d.clearRect(0, 0, size, size);
-        ctx2d.fillStyle = ink;
-        for (let i = 0; i < dots.length; i += 1) {
-          const d = dots[i];
-          ctx2d.globalAlpha = d.a;
-          ctx2d.beginPath();
-          ctx2d.arc(d.x, d.y, d.r, 0, TAU);
-          ctx2d.fill();
+    // Match all eight positions together. A mask represents the destination
+    // cells already used, so even the line-to-cube move takes only 256 cases.
+    function matchBlocks(from, to) {
+      const memo = new Map();
+      function visit(i, mask) {
+        if (i === from.length) return { cost: 0, order: [] };
+        if (memo.has(mask)) return memo.get(mask);
+        let best = { cost: Infinity };
+        for (let j = 0; j < to.length; j++) {
+          if (mask & (1 << j)) continue;
+          const rest = visit(i + 1, mask | (1 << j));
+          const [x, y, z] = from[i].center.map((v, k) => v - to[j].center[k]);
+          const cost = x*x + y*y + .45*z*z + rest.cost;
+          if (cost < best.cost) best = { cost, order: [j, ...rest.order] };
         }
-        ctx2d.globalAlpha = 1;
+        memo.set(mask, best);
+        return best;
       }
+      return visit(0, 0).order;
+    }
 
-      function tick(nowMs) {
-        if (!alive) return;
-        if (typeof document !== 'undefined' && document.hidden) {
-          lastFrameMs = null;
-          rafId = window.requestAnimationFrame(tick);
-          return;
+    const cubeDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const cubeCross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+    function cubeUnit(v) {
+      const length = Math.hypot(...v);
+      return v.map(x => x / length);
+    }
+
+    // Every unmarked cube has 24 equivalent orientations. Choose the nearest
+    // one before interpolating so no block turns inside out or flattens.
+    function alignedAxes(start, end) {
+      let score = -Infinity, best;
+      for (const x of end) for (const y of end) {
+        if (x === y) continue;
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+          const a = x.map(v => v * sx), b = y.map(v => v * sy);
+          const c = cubeCross(a, b);
+          const value = cubeDot(start[0], a) + cubeDot(start[1], b) + cubeDot(start[2], c);
+          if (value > score) { score = value; best = [a, b, c]; }
         }
-        if (lastFrameMs === null) lastFrameMs = nowMs;
-        const dt = Math.min(0.05, Math.max(0, (nowMs - lastFrameMs) / 1000));
-        lastFrameMs = nowMs;
-        elapsedSec += dt;
-        const ramp = smoothstep(elapsedSec / 0.4);
-        paintFrame(elapsedSec, ramp);
-        rafId = window.requestAnimationFrame(tick);
       }
+      return best;
+    }
 
-      if (animated) {
-        paintFrame(0, 0);
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        paintFrame(STATIC_TIME[currentState] ?? 0.9, 1);
-      }
+    function cubeTransition(from, to) {
+      const order = matchBlocks(from.cubes, to.cubes);
+      const pairs = from.cubes.map((a, i) => {
+        const b = to.cubes[order[i]];
+        return { a, b, axes: alignedAxes(a.axes, b.axes) };
+      });
+      return t => {
+        if (t <= 0) return from;
+        if (t >= 1) return to;
+        const u = t*t*t * (10 + t * (6*t - 15));
+        const mix = (a, b) => a + (b - a) * u;
+        const vector = (a, b) => a.map((v, i) => mix(v, b[i]));
+        const cubes = pairs.map(({ a, b, axes }) => {
+          const x = cubeUnit(vector(a.axes[0], axes[0]));
+          const z = cubeUnit(cubeCross(x, vector(a.axes[1], axes[1])));
+          const half = mix(a.half, b.half) * (1 - .12 * Math.sin(Math.PI * u));
+          const block = projectBlock(vector(a.center, b.center), [x, cubeCross(z, x), z], half, 0);
+          block.glow = mix(a.glow, b.glow);
+          return block;
+        });
+        cubes.sort((a, b) => a.center[2] - b.center[2]);
+        const marker = from.marker || to.marker;
+        return {
+          cubes, width: mix(from.width, to.width),
+          marker: marker && vector(from.marker || [0, 0, 0], to.marker || [0, 0, 0]),
+          markerOpacity: mix(from.markerOpacity, to.markerOpacity),
+          trail: from.trail.map(p => ({ ...p, strength: p.strength * (1 - u) })),
+        };
+      };
+    }
 
+    const ACTIVITY_SPEED = 2.25;
+    function activityTimeline(initial, still, random = Math.random) {
+      let state = initial, motion = cubeMotion(random), time = 0;
+      let azimuth = 0;
+      let scene = motion(state, 0), transition = null;
+      const duration = .48;
       return {
-        canvas,
-        get state() {
-          return currentState;
+        change(next) {
+          if (next === state) return;
+          state = next;
+          time = 0;
+          motion = cubeMotion(random);
+          const first = motion(state, 0, azimuth);
+          // Capture the actual on-screen pose, including interrupted moves.
+          if (still) scene = first;
+          else transition = cubeTransition(scene, first);
         },
-        setState(next) {
-          if (!next || next === currentState) return;
-          if (animated) {
-            transition = {
-              from: currentState,
-              to: next,
-              startSec: elapsedSec,
-              duration: 0.45,
-            };
-          } else {
+        advance(dt = 0) {
+          if (still || dt <= 0) return scene;
+          time += dt * ACTIVITY_SPEED;
+          if (transition && time >= duration) {
+            time -= duration;
             transition = null;
           }
-          currentState = next;
-          canvas.setAttribute('aria-label', next);
-        },
-        setColor(color) {
-          currentColor = color || '';
-          canvas.style.color = currentColor;
-        },
-        repaint() {
-          if (animated) {
-            paintFrame(elapsedSec, smoothstep(elapsedSec / 0.4));
-          } else {
-            paintFrame(STATIC_TIME[currentState] ?? 0.9, 1);
+          if (!transition && state !== 'connecting') {
+            // One turn every twelve real seconds, independent of the action speed.
+            const activeTime = Math.min(dt, time / ACTIVITY_SPEED);
+            azimuth = (azimuth + activeTime * Math.PI / 6) % (2 * Math.PI);
           }
+          scene = transition ? transition(time / duration) : motion(state, time, azimuth);
+          return scene;
+        },
+      };
+    }
+
+    function drawCubes(ctx, scene, dark) {
+      const [shadow, highlight, seam] = dark
+        ? [89, 229, '#211f1a'] : [48, 181, '#d1cdb7'];
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = .42;
+      ctx.strokeStyle = dark ? '#fff9e4' : '#000000';
+      for (const { start, end, strength } of scene.trail) {
+        ctx.globalAlpha = .64 * strength;
+        ctx.beginPath();
+        ctx.moveTo(start[0], -start[1]);
+        ctx.lineTo(end[0], -end[1]);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = .3 - .13 * (scene.width - 20) / 20;
+      for (const cube of scene.cubes) {
+        for (const face of cube.faces) {
+          const tone = Math.round(shadow + (highlight - shadow) * (.5 + face.light * .5));
+          const shade = .5 + face.light * .5;
+          const blend = (base, orange) => Math.round(base + (orange - base) * cube.glow);
+          const red = blend(tone + 4, 194 + shade * 61);
+          const green = blend(tone, 61 + shade * 106);
+          const blue = blend(tone * .86, 9 + shade * 58);
+          ctx.fillStyle = 'rgb(' + red + ',' + green + ',' + blue + ')';
+          ctx.strokeStyle = seam;
+          ctx.beginPath();
+          face.corners.forEach((idx, i) => {
+            const [x, y] = cube.vertices[idx];
+            if (i) ctx.lineTo(x, -y);
+            else ctx.moveTo(x, -y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      if (scene.marker && scene.markerOpacity > 0) {
+        ctx.globalAlpha = scene.markerOpacity;
+        const [x, y] = scene.marker;
+        ctx.beginPath();
+        ctx.arc(x, -y, 1.15 * BALL_SCALE, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff730d';
+        ctx.fill();
+        ctx.lineWidth = .42 * BALL_SCALE;
+        ctx.strokeStyle = dark ? '#ffe2b2' : '#733107';
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function createActivityIndicator({ size, state }) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      canvas.style.display = 'block';
+      canvas.style.height = size + 'px';
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      let last = null, frame = 0, disposed = false;
+      const timeline = activityTimeline(state, still);
+
+      function repaint() {
+        if (disposed) return;
+        const scene = timeline.advance();
+        const px = Math.round(size * Math.min(3, Math.max(2, window.devicePixelRatio || 1)));
+        const width = Math.ceil(px * scene.width / 20);
+        if (canvas.width !== width || canvas.height !== px) {
+          canvas.width = width;
+          canvas.height = px;
+          canvas.style.width = size * width / px + 'px';
+        }
+        ctx.setTransform(px / 20, 0, 0, px / 20, width / 2, px / 2);
+        ctx.clearRect(-width * 10 / px, -10, width * 20 / px, 20);
+        drawCubes(ctx, scene, document.body.hasAttribute('data-ds-dark-theme'));
+      }
+
+      function tick(now) {
+        if (disposed || document.hidden) return;
+        if (last === null) last = now;
+        if (now - last >= 1000 / 60 - 1) {
+          timeline.advance(Math.min(100, now - last) / 1000);
+          last = now;
+          repaint();
+        }
+        frame = window.requestAnimationFrame(tick);
+      }
+      function visibility() {
+        window.cancelAnimationFrame(frame);
+        last = null;
+        if (!document.hidden && !disposed) frame = window.requestAnimationFrame(tick);
+      }
+      repaint();
+      if (!still) {
+        document.addEventListener('visibilitychange', visibility);
+        visibility();
+      }
+      return {
+        canvas, repaint,
+        setState(next) {
+          if (next === state) return;
+          state = next;
+          timeline.change(next);
+          repaint();
         },
         destroy() {
-          alive = false;
-          if (rafId && typeof window.cancelAnimationFrame === 'function') {
-            window.cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
+          disposed = true;
+          document.removeEventListener('visibilitychange', visibility);
+          window.cancelAnimationFrame(frame);
         },
       };
     }
@@ -2597,16 +2469,13 @@ window.__ModuleLoader__.load({
       flex: none;
       align-items: center;
       justify-content: center;
-      width: calc(20px + var(--dsh-content-font-delta, 0px));
+      width: auto;
       height: calc(20px + var(--dsh-content-font-delta, 0px));
       overflow: visible;
     }
 
     [data-nier-thinking-host] > canvas {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      flex: none;
       display: block;
       pointer-events: none;
     }
@@ -2653,7 +2522,8 @@ window.__ModuleLoader__.load({
       try {
         const column = root.parentElement
         if (!column) return 'connecting'
-        if (column.querySelector('[data-chat-flow-kind="compaction"] [data-state="running"], [data-chat-flow-kind="manual-compaction"] [data-state="running"]')) {
+        const compression = ':is([data-chat-flow-kind="compaction"],[data-chat-flow-kind="manual-compaction"])'
+        if (column.querySelector(compression + '[data-state="running"],' + compression + ' [data-state="running"]')) {
           return 'compacting'
         }
         if (column.querySelector('[data-retry-row][data-active]')) return 'connecting'
@@ -2728,12 +2598,25 @@ window.__ModuleLoader__.load({
       }
 
       function upgrade(root) {
+        const state = resolveState(root)
+        if (state === 'compacting') {
+          const record = byRoot.get(root)
+          if (record) destroy(record)
+          return
+        }
         const content = findContent(root)
         if (!content) return
 
         const existing = byRoot.get(root)
         if (existing && existing.content === content
-          && existing.host.isConnected && existing.native.isConnected) return
+          && existing.host.isConnected && existing.native.isConnected) {
+          if (existing.state !== state) {
+            existing.host.setAttribute('data-nier-thinking-state', state)
+            existing.instance.setState(state)
+            existing.state = state
+          } else if (colorDirty) existing.instance.repaint()
+          return
+        }
         if (existing) destroy(existing)
 
         const native = findNativeIcon(content)
@@ -2744,16 +2627,8 @@ window.__ModuleLoader__.load({
         host.setAttribute('aria-hidden', 'true')
 
         let instance
-        let ink = ''
-        let state = 'thinking'
         try {
-          ink = window.getComputedStyle(root).color
-          state = resolveState(root)
-          instance = createOrbitalIndicator({
-            size: CANVAS_SIZE,
-            state,
-            ...(ink ? { color: ink } : {}),
-          })
+          instance = createActivityIndicator({ size: CANVAS_SIZE, state })
         } catch {
           return
         }
@@ -2766,7 +2641,7 @@ window.__ModuleLoader__.load({
         native.parentNode.insertBefore(host, native)
         native.setAttribute('data-nier-thinking-native', '')
         host.setAttribute('data-nier-thinking-state', state)
-        const record = { root, content, native, host, instance, color: ink, state }
+        const record = { root, content, native, host, instance, state }
         records.add(record)
         byRoot.set(root, record)
       }
@@ -2776,23 +2651,6 @@ window.__ModuleLoader__.load({
         for (const root of document.querySelectorAll(HOST_SELECTOR)) upgrade(root)
         for (const record of Array.from(records)) {
           if (!record.root.isConnected || !record.host.isConnected) destroy(record)
-          else {
-            if (colorDirty) {
-              const ink = window.getComputedStyle(record.root).color
-              if (ink && ink !== record.color) {
-                record.instance.setColor(ink)
-                if (typeof record.instance.repaint === 'function') record.instance.repaint()
-                record.color = ink
-              }
-            }
-            const state = resolveState(record.root)
-            if (state !== record.state) {
-              record.instance.setState(state)
-              record.state = state
-              record.host.setAttribute('data-nier-thinking-state', state)
-              if (typeof record.instance.repaint === 'function') record.instance.repaint()
-            }
-          }
         }
         colorDirty = false
       }
@@ -2818,11 +2676,11 @@ window.__ModuleLoader__.load({
 
       function onMutations(mutations) {
         if (disposed) return
-        const hasRecords = records.size > 0
+        const hasRecords = records.size > 0 || !!document.querySelector(HOST_SELECTOR)
         for (let i = 0; i < mutations.length; i += 1) {
           const m = mutations[i]
           if (m.type === 'attributes') {
-            if (hasRecords) {
+            if (hasRecords || m.attributeName === 'data-state' || m.attributeName === 'data-chat-flow-kind') {
               schedule()
               return
             }
@@ -2840,7 +2698,7 @@ window.__ModuleLoader__.load({
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['data-process-activity', 'data-state', 'data-active', 'data-streaming', 'data-shimmer'],
+        attributeFilter: ['data-process-activity', 'data-chat-flow-kind', 'data-state', 'data-active', 'data-streaming', 'data-shimmer'],
       })
       const themeObserver = new MutationObserver(() => {
         colorDirty = true
@@ -2893,8 +2751,17 @@ window.__ModuleLoader__.load({
         };
       }, 'nier-automata-theme: stylesheet');
 
-      // 3) 27-dot orbital thinking indicator.
+      // 3) eight-cube activity indicator.
       ctx.effect(() => install(), 'nier-automata-theme: thinking indicator');
+
+      const section = { id: SOURCE + '.art', order: 51, label: () => 'NieR' };
+      ctx.slots.inject('settings.section', () => ctx.slots.register({
+        ...section, name: 'settings.section',
+      }, ArtSettings));
+      ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+        ...section, name: 'settings.section.icon',
+      }, ({ size = 16 }) => h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': true },
+        h('path', { fill: 'currentColor', fillRule: 'evenodd', d: 'M8 0 16 8 8 16 0 8Z M8 3 3 8 8 13 13 8Z M8 6 10 8 8 10 6 8Z' }))));
 
       // 4) Frame overlay inside the frame-wide floating layer.
       ctx.slots.inject('shell.overlay', () => ctx.slots.register({

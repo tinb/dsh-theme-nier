@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title></title>
+<style>*{cursor:none!important}html,body,canvas{width:100%;height:100%;display:block;margin:0;overflow:hidden;background:#d1cdb7}</style>
+<canvas></canvas>
+<script>
+'use strict';
+// Standalone recording stage. See LICENSE in dsh-theme-nier.
+const TAU = Math.PI * 2;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const smoothstep = x => x*x*(3-2*x);
+const hash01 = n => (Math.sin(173.21*n+1)*12345 % 1 + 1) % 1;
+
+function createFlowerRenderer() {
+  const cols = 90, rows = 52;
+  const points = [];
+  const { sin, cos, PI, floor } = Math;
+  // Radius, tip height, arch, edge twist, half-width and sweep.
+  const petals = [
+    [73, 62, 6, 6, 25, -.13],
+    [86, 27, 10, -10, 27, .10],
+    [91, -6, 12, -9, 26, -.08],
+    [87, 31, 7, 12, 23, .14],
+    [80, 47, 9, 7, 24, -.08],
+  ];
+  petals.forEach(([radius, height, arch, twist, halfWidth, sweep], i) => {
+    const angle = i * 2 * PI / petals.length - PI / 2 - .13;
+    for (let k = 0; k <= 112; k++) {
+      const t = k / 112;
+      const a = angle + sweep * t * t;
+      const wave = sin(PI * t);
+      const width = halfWidth * Math.pow(wave, .77) * (.52 + .96 * t) * (1 - .36 * t ** 7);
+      for (let j = -32; j <= 32; j++) {
+        const u = j / 32;
+        const side = width * u;
+        const r = radius * t ** 1.13 - 4 * u * u * wave;
+        const fold = (5 * u * u + .85 * cos(9 * u) + twist * u * (1.6 * t)) * wave;
+        const y = height * t + arch * wave + 9 * (1 - t) + fold;
+        const vein = Math.cos(u * 18 + t) * .055 + (Math.abs(u) < .055 ? .17 : 0);
+        const shade = .48 + .35 * t + .25 * u + vein + .07 * sin(i * 5);
+        points.push(r * cos(a) - side * sin(a), y, r * sin(a) + side * cos(a),
+          shade, i + 1);
+      }
+    }
+  });
+  for (let i = 0; i < 7; i++) {
+    const a = i * PI / 3;
+    for (let k = 0; k <= 70; k++) {
+      const t = k / 70, r = i === 6 ? 0 : 10 * t * t;
+      const y = 10 + t * (i === 6 ? 21 : 15 + 3 * sin(i * 7));
+      const w = k > 63 ? 2.3 : .85;
+      for (let j = -4; j <= 4; j++) {
+        points.push(r * cos(a) + w * cos(j), y, r * sin(a) + 4 * t + w * sin(j),
+          k > 63 ? 1 : .28, 8);
+      }
+    }
+  }
+  const tilt = PI / 6;
+  const right = sin(tilt), up = cos(tilt);
+  // View the open corolla from above so the five blades stay distinct.
+  const pitch = PI * .16;
+  const lift = sin(pitch), facing = cos(pitch);
+  const centerX = 41, centerY = 28;
+  const model = new Float32Array(points);
+  const depth = new Float32Array(cols * rows);
+  const surface = new Uint8Array(depth.length);
+  const ink = new Float32Array(depth.length);
+  const glyphs = ' .:-=+*x#%@';
+  return angle => {
+    depth.fill(-Infinity);
+    surface.fill(0);
+    const c = cos(angle), s = sin(angle);
+    for (let i = 0; i < model.length; i += 5) {
+      const x = model[i] * c - model[i+2] * s;
+      const z = model[i] * s + model[i+2] * c;
+      const height = model[i+1] * facing - lift * z;
+      const distance = model[i+1] * lift + facing * z;
+      const col = floor(centerX + (x * up + height * right) / 2.22);
+      const row = floor(centerY + (x * right - height * up) / 4.44);
+      if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+      const p = row * cols + col;
+      if (distance > depth[p]) {
+        depth[p] = distance;
+        surface[p] = model[i+4];
+        ink[p] = model[i+3] + z * .001;
+      }
+    }
+    let output = '';
+    for (let y = 0; y < rows; y++) {
+      const along = (y + .5 - centerY) / up;
+      // A short taper with a flared calyx and a gently swept tip.
+      const t = Math.max(0, along / 17);
+      const stem = centerX - .5 - 2 * along * right - 4.5 * t * t;
+      const radius = .59 + .91 * (1 - t) + 2.6 * Math.max(0, 1 - Math.abs(along + 1) / 4);
+      // Read the grid right to left and mirror the diagonal stem glyph.
+      for (let x = cols - 1; x >= 0; x--) {
+        const p = y * cols + x;
+        const id = surface[p];
+        const stalk = along >= -3 && along <= 17 && Math.abs(x - stem) < radius;
+        if (stalk && depth[p] < 0) {
+          output += t < .16 && x >= stem ? '#' : '\\';
+        } else if (id) {
+          const edge = surface[p-1] !== id || surface[p+1] !== id ||
+            surface[p-cols] !== id || surface[p+cols] !== id;
+          const value = edge && id !== 8 ? (surface[p+cols] ? .24 : .85) : ink[p];
+          output += glyphs[Math.max(1, Math.min(10, Math.round(value * 10)))];
+        } else output += ' ';
+      }
+      if (y < rows - 1) output += '\n';
+    }
+    return output;
+  };
+}
+
+function rotateCubePoint(p, axis, angle) {
+  const i = (axis + 1) % 3, j = (axis + 2) % 3;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const q = p.slice();
+  q[i] = p[i] * c - p[j] * s;
+  q[j] = p[i] * s + p[j] * c;
+  return q;
+}
+
+const cubeCorners = Array.from({ length: 8 }, (_, i) =>
+  [0, 1, 2].map(axis => (i & (1 << axis)) ? 1 : -1));
+
+// Each beat ends with a short hold. A slice coasts to rest, while the
+// assembled cube accelerates into a hard stop at each quarter turn.
+const TURN_BEAT = .81;
+const TURN_DURATION = .69;
+const BALL_SCALE = Math.cbrt(.5);
+
+function sliceTurn(t) {
+  return 1 - (1 - Math.min(1, t / TURN_DURATION)) ** 3;
+}
+
+function workSpin(seconds) {
+  const beat = Math.floor(seconds / TURN_BEAT);
+  const t = Math.min(1, (seconds - beat * TURN_BEAT) / TURN_DURATION);
+  return (beat + t * t) * Math.PI / 2;
+}
+
+function cubeMotion(random = Math.random) {
+  const pick = n => Math.floor(random() * n);
+  let turn = -1, axis = pick(3), side, direction;
+  // A hop can follow an edge, a face diagonal or a space diagonal.
+  // Keep endpoints in model space so the entire trail rotates with the cubes.
+  const hop = .54;
+  const from = pick(8);
+  const route = [{ a: from, b: (from + 1 + pick(7)) % 8, step: 0 }];
+  return (state, seconds, azimuth = 0) => {
+    const line = state === 'connecting';
+    const search = state === 'searching';
+    const puzzle = state === 'thinking';
+    const working = state === 'working';
+    const yaw = line ? -.16 : azimuth + (working ? -.61 : search ? -.48 : -.67);
+    const pitch = line ? .27 : working ? .46 : search ? .38 : .52;
+    // The whole assembly turns about its center before camera projection.
+    // A completed X/Y/Z sequence is a quarter turn about Y, so four
+    // sequences restore the initial orientation of every individual block.
+    const spin = working ? workSpin(seconds) : 0;
+    const quarter = Math.PI / 2;
+    const completed = Math.floor(spin / quarter);
+    const view = p => {
+      if (working) {
+        p = rotateCubePoint(p, 1, (Math.floor(completed / 3) % 4) * quarter);
+        for (let i = 0; i < completed % 3; i++) p = rotateCubePoint(p, i, quarter);
+        p = rotateCubePoint(p, completed % 3, spin - completed * quarter);
+      }
+      return rotateCubePoint(rotateCubePoint(p, 1, yaw), 0, pitch);
+    };
+    const half = line ? 1.64 : search ? 1.59 : 2.48;
+    const spacing = search ? 4.05 : 2.76;
+    let angle = 0, marker = null;
+    if (puzzle) {
+      const phase = seconds / TURN_BEAT;
+      if (turn !== Math.floor(phase)) {
+        turn = Math.floor(phase);
+        axis = (axis + 1 + pick(2)) % 3;
+        side = pick(2) ? 1 : -1;
+        direction = pick(2) ? 1 : -1;
+      }
+      // All four blocks in a slice share a pivot. A completed quarter
+      // turn restores the same occupied cells, so no reset is visible.
+      angle = direction * Math.PI / 2 * sliceTurn(seconds - turn * TURN_BEAT);
+    }
+    let active = -1;
+    const trail = [];
+    if (search) {
+      const phase = seconds / hop + .5;
+      const oldest = Math.max(.5, phase - ACTIVITY_SPEED / hop);
+      let leg = route[route.length - 1];
+      while (leg.step < Math.floor(phase)) {
+        const choices = cubeCorners.map((_, i) => i).filter(i => i !== leg.a && i !== leg.b);
+        leg = { a: leg.b, b: choices[pick(choices.length)], step: leg.step + 1 };
+        route.push(leg);
+        if (route[0].step + 1 <= oldest) route.shift();
+      }
+      const point = ({ a, b }, u) => view(cubeCorners[a].map((v, i) =>
+        spacing * (v + (cubeCorners[b][i] - v) * u)));
+      const u = phase - leg.step;
+      marker = point(leg, u);
+      // The first face crossing occurs at the same fraction on every axis.
+      const distance = half / (2 * spacing);
+      if (u <= distance) active = leg.a;
+      else if (u >= 1 - distance) active = leg.b;
+      for (const part of route) {
+        const start = Math.max(distance, oldest - part.step);
+        const end = Math.min(1 - distance, phase - part.step);
+        if (start >= end) continue;
+        const age = (phase - part.step - end) * hop / ACTIVITY_SPEED;
+        trail.push({ start: point(part, start), end: point(part, end), strength: 1 - age });
+      }
+    }
+
+    // Cubic ease-out on release, cubic ease-in on return. The incoming
+    // block stops on contact as the opposite one takes its full velocity.
+    const beat = seconds / .81;
+    const phase = beat - Math.floor(beat);
+    const swing = (Math.floor(beat) % 2 ? -1 : 1) * (1 - Math.abs(2 * phase - 1) ** 3);
+    const cubes = cubeCorners.map((sign, index) => {
+      const moving = puzzle && sign[axis] === side;
+      const transform = p => view(moving ? rotateCubePoint(p, axis, angle) : p);
+      const offset = line ? (index - 3.5) * 3.36 +
+        (index === 0 ? -5.6 * Math.max(0, swing) : index === 7 ? 5.6 * Math.max(0, -swing) : 0) : 0;
+      const center = line ? [offset, 0, 0] : transform(sign.map(v => v * spacing));
+      const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(transform);
+      // Draw the far slice first even while the two layers are misaligned.
+      const slice = puzzle ? sign[axis] * Math.sign(view([0, 1, 2].map(i => +(i === axis)))[2]) : 0;
+      const block = projectBlock(center, axes, half, slice);
+      block.index = index;
+      block.glow = index === active ? 1 : 0;
+      return block;
+    });
+    cubes.sort((a, b) => a.slice - b.slice || a.center[2] - b.center[2]);
+    return { cubes, marker, trail, markerOpacity: search && active < 0 ? 1 : 0, width: line ? 40 : 20 };
+  };
+}
+
+function projectBlock(center, axes, half, slice) {
+  const vertices = cubeCorners.map(corner => {
+    const delta = [0, 1, 2].map(k => half * (
+      axes[0][k] * corner[0] + axes[1][k] * corner[1] + axes[2][k] * corner[2]
+    ));
+    return delta.map((v, k) => center[k] + v);
+  });
+  const faces = [];
+  for (let k = 0; k < 3; k++) {
+    const normal = axes[k];
+    const front = normal[2] > 0;
+    if (Math.abs(normal[2]) < .001) continue;
+    const base = front ? 1 << k : 0;
+    const u = 1 << ((k + 1) % 3), v = 1 << ((k + 2) % 3);
+    const light = (front ? 1 : -1) * (-.52 * normal[0] + .8 * normal[1] + .29 * normal[2]);
+    faces.push({ corners: [base, base | u, base | u | v, base | v], light });
+  }
+  return { center, axes, half, vertices, faces, slice };
+}
+
+// Match all eight positions together. A mask represents the destination
+// cells already used, so even the line-to-cube move takes only 256 cases.
+function matchBlocks(from, to) {
+  const memo = new Map();
+  function visit(i, mask) {
+    if (i === from.length) return { cost: 0, order: [] };
+    if (memo.has(mask)) return memo.get(mask);
+    let best = { cost: Infinity };
+    for (let j = 0; j < to.length; j++) {
+      if (mask & (1 << j)) continue;
+      const rest = visit(i + 1, mask | (1 << j));
+      const [x, y, z] = from[i].center.map((v, k) => v - to[j].center[k]);
+      const cost = x*x + y*y + .45*z*z + rest.cost;
+      if (cost < best.cost) best = { cost, order: [j, ...rest.order] };
+    }
+    memo.set(mask, best);
+    return best;
+  }
+  return visit(0, 0).order;
+}
+
+const cubeDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cubeCross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+function cubeUnit(v) {
+  const length = Math.hypot(...v);
+  return v.map(x => x / length);
+}
+
+// Every unmarked cube has 24 equivalent orientations. Choose the nearest
+// one before interpolating so no block turns inside out or flattens.
+function alignedAxes(start, end) {
+  let score = -Infinity, best;
+  for (const x of end) for (const y of end) {
+    if (x === y) continue;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const a = x.map(v => v * sx), b = y.map(v => v * sy);
+      const c = cubeCross(a, b);
+      const value = cubeDot(start[0], a) + cubeDot(start[1], b) + cubeDot(start[2], c);
+      if (value > score) { score = value; best = [a, b, c]; }
+    }
+  }
+  return best;
+}
+
+function cubeTransition(from, to) {
+  const order = matchBlocks(from.cubes, to.cubes);
+  const pairs = from.cubes.map((a, i) => {
+    const b = to.cubes[order[i]];
+    return { a, b, axes: alignedAxes(a.axes, b.axes) };
+  });
+  return t => {
+    if (t <= 0) return from;
+    if (t >= 1) return to;
+    const u = t*t*t * (10 + t * (6*t - 15));
+    const mix = (a, b) => a + (b - a) * u;
+    const vector = (a, b) => a.map((v, i) => mix(v, b[i]));
+    const cubes = pairs.map(({ a, b, axes }) => {
+      const x = cubeUnit(vector(a.axes[0], axes[0]));
+      const z = cubeUnit(cubeCross(x, vector(a.axes[1], axes[1])));
+      const half = mix(a.half, b.half) * (1 - .12 * Math.sin(Math.PI * u));
+      const block = projectBlock(vector(a.center, b.center), [x, cubeCross(z, x), z], half, 0);
+      block.glow = mix(a.glow, b.glow);
+      return block;
+    });
+    cubes.sort((a, b) => a.center[2] - b.center[2]);
+    const marker = from.marker || to.marker;
+    return {
+      cubes, width: mix(from.width, to.width),
+      marker: marker && vector(from.marker || [0, 0, 0], to.marker || [0, 0, 0]),
+      markerOpacity: mix(from.markerOpacity, to.markerOpacity),
+      trail: from.trail.map(p => ({ ...p, strength: p.strength * (1 - u) })),
+    };
+  };
+}
+
+const ACTIVITY_SPEED = 2.25;
+function activityTimeline(initial, still, random = Math.random) {
+  let state = initial, motion = cubeMotion(random), time = 0;
+  let azimuth = 0;
+  let scene = motion(state, 0), transition = null;
+  const duration = .48;
+  return {
+    change(next) {
+      if (next === state) return;
+      state = next;
+      time = 0;
+      motion = cubeMotion(random);
+      const first = motion(state, 0, azimuth);
+      // Capture the actual on-screen pose, including interrupted moves.
+      if (still) scene = first;
+      else transition = cubeTransition(scene, first);
+    },
+    advance(dt = 0) {
+      if (still || dt <= 0) return scene;
+      time += dt * ACTIVITY_SPEED;
+      if (transition && time >= duration) {
+        time -= duration;
+        transition = null;
+      }
+      if (!transition && state !== 'connecting') {
+        // One turn every twelve real seconds, independent of the action speed.
+        const activeTime = Math.min(dt, time / ACTIVITY_SPEED);
+        azimuth = (azimuth + activeTime * Math.PI / 6) % (2 * Math.PI);
+      }
+      scene = transition ? transition(time / duration) : motion(state, time, azimuth);
+      return scene;
+    },
+  };
+}
+
+function drawCubes(ctx, scene, dark) {
+  const [shadow, highlight, seam] = dark
+    ? [89, 229, '#211f1a'] : [48, 181, '#d1cdb7'];
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = .42;
+  ctx.strokeStyle = dark ? '#fff9e4' : '#000000';
+  for (const { start, end, strength } of scene.trail) {
+    ctx.globalAlpha = .64 * strength;
+    ctx.beginPath();
+    ctx.moveTo(start[0], -start[1]);
+    ctx.lineTo(end[0], -end[1]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = .3 - .13 * (scene.width - 20) / 20;
+  for (const cube of scene.cubes) {
+    for (const face of cube.faces) {
+      const tone = Math.round(shadow + (highlight - shadow) * (.5 + face.light * .5));
+      const shade = .5 + face.light * .5;
+      const blend = (base, orange) => Math.round(base + (orange - base) * cube.glow);
+      const red = blend(tone + 4, 194 + shade * 61);
+      const green = blend(tone, 61 + shade * 106);
+      const blue = blend(tone * .86, 9 + shade * 58);
+      ctx.fillStyle = 'rgb(' + red + ',' + green + ',' + blue + ')';
+      ctx.strokeStyle = seam;
+      ctx.beginPath();
+      face.corners.forEach((idx, i) => {
+        const [x, y] = cube.vertices[idx];
+        if (i) ctx.lineTo(x, -y);
+        else ctx.moveTo(x, -y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  if (scene.marker && scene.markerOpacity > 0) {
+    ctx.globalAlpha = scene.markerOpacity;
+    const [x, y] = scene.marker;
+    ctx.beginPath();
+    ctx.arc(x, -y, 1.15 * BALL_SCALE, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff730d';
+    ctx.fill();
+    ctx.lineWidth = .42 * BALL_SCALE;
+    ctx.strokeStyle = dark ? '#ffe2b2' : '#733107';
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+const screenCanvas=document.querySelector('canvas'), c=screenCanvas.getContext('2d',{alpha:false});
+const light=['#d1cdb7','#ccc8b1','#c3bfa8','#4e4b42','#b4af9a','#57544a','#d8d4bf','#9d4a2c','#e8e4d0'];
+const dark=['#211f1a','#322f27','#26241d','#b9b498','#3b382c','#c9c4ae','#302e25','#d78960','#211f1a'];
+let W,H,ratio,tiles;
+function fit(){
+ ratio=Math.min(2,devicePixelRatio||1);
+ screenCanvas.width=innerWidth*ratio;screenCanvas.height=innerHeight*ratio;
+ const scale=Math.min(innerWidth/1160,innerHeight/690);
+ W=innerWidth/scale;H=innerHeight/scale;
+ c.setTransform(scale*ratio,0,0,scale*ratio,0,0);
+ tiles=[light,dark].map(p=>{
+ const g=document.createElement('canvas');g.width=g.height=6;const a=g.getContext('2d');
+ a.fillStyle=p[0];a.fillRect(0,0,6,6);a.fillStyle=p[1];a.fillRect(0,0,6,1);a.fillRect(0,0,1,6);
+ return c.createPattern(g,'repeat')});
+}
+const ease=(t,a,b)=>smoothstep(clamp01((t-a)/(b-a)));
+const pulse=(t,a,b,w=.2)=>ease(t,a,a+w)*(1-ease(t,b-w,b));
+function box(x,y,w,h,color,a=1){c.save();c.globalAlpha*=a;c.fillStyle=color;c.fillRect(x,y,w,h);c.restore()}
+function disc(x,y,r,color,a=1){c.save();c.globalAlpha*=a;c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
+function stroke(d,x,y,color,k=1,l=1.6){c.save();c.translate(x,y);c.scale(k,k);c.strokeStyle=color;c.lineWidth=l/k;c.stroke(new Path2D(d));c.restore()}
+const glyph={
+ pane:'M2 4H22V20H2Z M9 4V20',plus:'M12 5V19M5 12H19',new:'M4 19A10 10 0 1 1 8 21M12 7V17M7 12H17',
+ clock:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12L17 15',folder:'M2 18V5H10L13 8H21V11M2 19L5 10H23L20 19Z',
+ spark:'M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z',
+ user:'M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21Q4 14 12 14Q20 14 20 21Z',
+ tune:'M2 7H8M13 7H22M2 17H13M18 17H22M8 4H13V10H8ZM13 14H18V20H13Z',
+ send:'M5 12L12 5L19 12M12 5V21',panel:'M2 4H22V20H2ZM16 4V20',
+ sound:'M3 10V14M8 6V18M13 2V22M18 7V17M23 10V14',
+ search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L22 22',
+ cube:'M2 7L12 2L22 7V17L12 22L2 17ZM2 7L12 12L22 7M12 12V22',
+ down:'M5 9L12 16L19 9'
+};
+function icon(key,x,y,color,size=20){stroke(glyph[key],x-size/2,y-size/2,color,size/24,1.55)}
+function corners(x,y,w,h,r,color){
+ for(const i of [0,1])for(const j of [0,1]){
+ let u=x+w*i,v=y+h*j;
+ box(u,v,r*(1-2*i),1,color);box(u,v,1,r*(1-2*j),color);box(u-1,v-1,3,3,color);
+ }}
+function mark(x,y,s,ink){
+ c.save();c.translate(x,y);c.scale(s/36,s/36);
+ stroke('M6 13V6H13M23 6H30V13M6 23V30H13M23 30H30V23M10 14.5H26M10 21.5H26',-18,-18,ink,1,1.5);
+ c.rotate(Math.PI/4);box(-3,-3,6,6,ink);c.restore()
+}
+function ring(x,y,size,t,ink){
+ c.save();c.translate(x,y);c.scale(size/100,size/100);c.rotate(TAU*t/.82);
+ disc(0,0,19,ink);
+ for(const [r,l,end] of [[30,9,TAU],[37.5,8,TAU*.75],[46.5,3,TAU]]){
+ c.strokeStyle=ink;c.lineWidth=l;c.beginPath();c.arc(0,0,r,0,end);c.stroke()}
+ c.restore()
+}
+
+// Synthetic 60 × 30 sample. Tilt the rings, hide the far arc behind the sphere.
+function planet(i,j){
+ const x=(i-29.5)/2, y=j-14.5;
+ const u=.9165*x-.4*y, v=.4*x+.9165*y;
+ const z=72-x*x-y*y, r=Math.hypot(u,4*v);
+ if((z<0||v>0)&&r>10&&r<15) return r<11?'#':r<12?' ':'=';
+ if(z>=0){
+   const light=(-x-y+Math.sqrt(z))/15;
+   return ' .:-=+*#%@'[Math.round(1+8*clamp01(.38+.5*light+.11*Math.sin(v*1.8)))];
+ }
+ return [[6,5],[12,24],[50,21],[42,2],[53,25],[4,15]].some(([a,b])=>a===i&&b===j)?'+':' ';
+}
+const sample=Array.from({length:30},(_,y)=>Array.from({length:60},(_,x)=>planet(x,y)));
+const cells=[];
+sample.forEach((row,j)=>[...row].forEach((v,i)=>{
+ if(v===' ')return;
+ const n=cells.length,stop=67+j*6.45;
+ cells.push({v,x:i*3.45,stop,delay:hash01(n+50)*.98,speed:135+hash01(n+16)*116})
+}));
+function rain(t,ink,opacity){
+ c.save();c.translate(W-240,0);c.font='bold 7px monospace';c.textBaseline='middle';
+ const symbols='@%=+*./:|-#';
+ for(let i=0;i<60;i++){
+ const y=(t-hash01(i)*1.15)*(155+hash01(i+3)*125);
+ for(let j=0;j<20;j++){
+ let yy=y-j*7;
+ if(yy<0||yy>300)continue;
+ c.globalAlpha=opacity*(1-j/20)*.52*(1-ease(t,1.35,2.4));c.fillStyle=ink;
+ c.fillText(symbols[(i*7+j*13)%symbols.length],i*3.45,yy)
+ }}
+ c.fillStyle=ink;
+ for(const d of cells){
+ let y=Math.min(d.stop,(t-d.delay)*d.speed-9);
+ if(y<0)continue;
+ c.globalAlpha=opacity*(y===d.stop?.9:.44);c.fillText(d.v,d.x,y)}
+ c.restore()
+}
+
+const flower=createFlowerRenderer();
+function decoration(t,ink){
+ const mix=pulse(t,5.1,9.7,.45);
+ if(mix>0)rain(t-5.1,ink,mix);
+ if(mix===1)return;
+ c.save();
+ c.translate(W-137,167);
+ c.globalAlpha=.92*(1-mix);
+ c.fillStyle=ink;
+ c.textAlign='center';
+ c.font='bold 5px Consolas,monospace';
+ const rows=flower((t-1.4)*TAU/4).split('\n');
+ for(let i=0;i<rows.length;i++)c.fillText(rows[i],0,(i-25)*4.6,210);
+ c.restore();
+}
+
+// Fixed steps and seed let the recorder seek back to exactly the same pose.
+let timeline, tick, scene;
+function pose(t){
+ const target=Math.floor(Math.max(0,t-3)*60);
+ if(!timeline||target<tick){
+   let seed=42;
+   timeline=activityTimeline('thinking',false,()=>hash01(seed++));
+   tick=0;
+   scene=timeline.advance();
+ }
+ while(tick<target){
+   tick++;
+   if(tick===150)timeline.change('searching');
+   if(tick===342)timeline.change('working');
+   if(tick===492)timeline.change('connecting');
+   scene=timeline.advance(1/60);
+ }
+ return scene;
+}
+
+function sidebar(t,p,sw){
+ const [,,side,ink,btn,active,,accent,inverse]=p;
+ box(0,0,sw,H,side);box(sw,0,1,H,ink,.12);
+ icon('pane',26,26,ink,18);box(49,23,34,6,ink,.35);box(98,23,29,6,ink,.3);
+ mark(35,73,38,ink);box(60,66,90,14,ink,.86);box(156,66,44,14,ink,.44);
+ const hover=pulse(t,6.6,7.9,.24);
+ box(14,109,9,23,ink,.29);box(27,109,3,23,ink,.29);
+ box(37,100,sw-54,41,btn);box(37,100,(sw-54)*hover,41,active);
+ for(const y of [100-7*hover,139+7*hover])box(37,y,sw-54,2,active,hover);
+ icon('new',sw/2-26,120,hover>.42?inverse:ink);box(sw/2-7,116,68,8,hover>.6?inverse:ink,.84);
+ ['spark','clock'].forEach((k,i)=>{icon(k,30,177+i*37,ink);box(51,173+i*37,64+i*34,8,ink,.6)});
+ box(19,261,59,7,ink,.44);icon('search',sw-57,264,ink,16);icon('tune',sw-25,264,ink,16);
+ icon('folder',30,304,accent);box(51,300,91,8,ink,.59);
+ let top=346,gap=Math.min(44,(H-428)/6);
+ let row=0;
+ const stops=[[4.85,1],[5.27,2],[5.71,3],[6.22,1]];
+ for(const [start,n] of stops)row+=(n-row)*ease(t,start,start+.21);
+ box(13,top-17,6,gap*6+34,ink,.24);box(23,top-17,1.5,gap*6+34,ink,.32);
+ for(let i=0;i<7;i++){
+ const y=top+i*gap,amt=clamp01(1-Math.abs(row-i));
+ let sweep=0;
+ for(let j=0;j<stops.length;j++)if(i===stops[j][1])sweep=Math.max(sweep,pulse(t,stops[j][0],stops[j+1]?.[0]??6.82,.16));
+ box(34,y-15,sw-49,30,ink,.105*amt);
+ box(34,y-15,(sw-49)*sweep,30,active);
+ for(const z of [-1,1])box(34,y+z*(14+5*sweep),sw-49,1.5,active,sweep);
+ const w=[93,66,126,84,116,97,58][i];
+ box(51,y-3.5,w,7,sweep>.44?inverse:ink,.46+amt*.31);
+ box(sw-51,y-3,24,6,sweep>.9?inverse:ink,.26);
+ }
+ c.save();c.translate(4,top+row*gap-11);c.scale(.78,.78);c.fillStyle=ink;
+ c.fill(new Path2D('M3 14L14.5 7L35 14L14.5 21Z'));disc(11.5,14,2.5,side);
+ box(34,2,3,3,ink);box(34,23,3,3,ink);c.restore();
+ corners(19,H-54,30,30,7,ink);icon('user',34,H-39,ink,21);box(62,H-43,67,8,ink,.6);
+ for(let i=0;i<3;i++)disc(sw-39+i*7,H-39,1.6,ink);
+}
+
+function main(t,p,sw){
+ const [base,,side,ink,btn,active,card,accent,inverse]=p;
+ const mid=(W+sw)/2,y=H*.54,w=Math.min(664,W-sw-196),x=mid-w/2;
+ decoration(t,ink);icon('panel',W-28,26,ink,18);
+ const run=ease(t,2.8,3.25), press=pulse(t,2.4,3.2,.28);
+ c.save();c.globalAlpha=1-run;
+ mark(mid-109,y-92,57,ink);box(mid-75,y-101,136,18,ink,.83);
+ box(mid+74,y-101,59,18,ink,.45);c.restore();
+
+ if(run>0){
+   const cy=y-117;
+   c.save();
+   c.translate(mid,cy);
+   c.scale(6*run,6*run);
+   drawCubes(c,pose(t),p===dark);
+   c.restore();
+   for(const dir of [-1,1]){
+     box(mid+dir*130,cy,dir*70*run,1,ink,.3);
+     box(mid+dir*130-1.5,cy-1.5,3,3,ink,.7*run);
+   }
+ }
+ icon('folder',x+14,y-23,ink,20);box(x+33,y-26,76,7,ink,.53);icon('down',x+125,y-22,ink,13);
+ icon('cube',x+163,y-23,ink,18);box(x+180,y-26,59,7,ink,.53);icon('down',x+253,y-22,ink,13);
+ c.save();c.shadowColor='#16130c25';c.shadowBlur=18;c.shadowOffsetY=4;box(x,y,w,119,card);c.restore();
+ c.strokeStyle=ink+'38';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,118);
+ box(x+20,y+23,128,8,ink,.27);box(x+156,y+23,87,8,ink,.27);box(x+251,y+23,62,8,ink,.27);
+ icon('plus',x+27,y+89,ink,21);icon('spark',x+67,y+89,ink,17);box(x+84,y+86,65,7,ink,.5);
+ box(x+w-216,y+86,62,7,ink,.45);box(x+w-145,y+86,41,7,ink,.45);icon('sound',x+w-81,y+89,ink,17);
+ box(x+w-52,y+70,36,36,btn);box(x+w-52,y+70,36*press,36,active);
+ icon('send',x+w-34,y+88,press>.5?inverse:ink,21);
+ if(t>1.3&&t<2.8){const scan=(t-1.3)/1.5*H*1.4;
+ const v=c.createLinearGradient(0,scan-H*.35,0,scan);v.addColorStop(0,'transparent');v.addColorStop(1,accent+'15');box(sw,scan-H*.35,W-sw,H*.35,v)}
+}
+function draw(t){
+ const night=ease(t,8.02,8.66);
+ const intro=ease(t,1.22,1.72)*(1-ease(t,13.7,14.48));
+ const sw=Math.min(284,Math.max(244,W*.2));
+ function paint(p){
+ box(0,0,W,H,tiles[+(p===dark)]);
+ if(intro>0){sidebar(t,p,sw);main(t,p,sw)}
+ }
+ paint(light);
+ if(night>0){
+ c.save();
+ if(night<1){const edge=W+H*.18-(W+H*.18)*night;c.beginPath();c.moveTo(edge,0);c.lineTo(W,0);c.lineTo(W,H);c.lineTo(edge-H*.18,H);c.clip()}
+ paint(dark);c.restore()
+ }
+ if(intro<1){
+ box(0,0,W,H,tiles[0],1-intro);
+ c.save();c.globalAlpha=1-intro;
+ ring(W/2,H/2,60+12*intro,t*18*.82/15,light[3]);c.restore()
+ }
+ const vignette=c.createRadialGradient(W*.5,H*.49,H*.22,W*.5,H*.49,Math.hypot(W,H)*.55);
+ vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#241e1522');box(0,0,W,H,vignette)
+}
+let elapsed=0,last=0,paused=false,once=false;
+const preview=new URLSearchParams(location.search).get('t');
+if(preview!==null){paused=true;elapsed=Number(preview)||0}
+function frame(now){
+ if(!paused&&!document.hidden&&last){
+   elapsed+=(now-last)/1000;
+   if(elapsed>=15){
+     elapsed%=15;
+     if(once){elapsed=0;paused=true;draw(0)}
+   }
+ }
+ last=now;if(!paused)draw(elapsed);requestAnimationFrame(frame)
+}
+function resize(){fit();draw(elapsed)}
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>last=0);
+addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(e.code==='Space'){e.preventDefault();paused=!paused}
+ if(e.code==='KeyR'||e.code==='Enter'){once=e.code==='Enter';elapsed=0;last=0;paused=false;draw(0)}
+ if(e.code==='KeyF'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){paused=true;elapsed=(elapsed+15+(e.code==='ArrowLeft'?-.1:.1))%15;draw(elapsed)}
+});
+resize();requestAnimationFrame(frame);
+</script></html>

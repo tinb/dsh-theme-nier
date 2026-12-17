@@ -15,7 +15,7 @@ for (const file of ['README.md', 'README.en.md']) {
   const text = readFileSync(file, 'utf8')
   assert.ok(text.includes('github:tinb/' + name))
   for (const [, path] of text.matchAll(/\]\(([^)]+)\)/g)) {
-    if (!path.startsWith('https://')) assert.ok(existsSync(path), 'Missing link in ' + file + ' — ' + path)
+    if (!path.startsWith('https://') && !path.startsWith('#')) assert.ok(existsSync(path), 'Missing link in ' + file + ' — ' + path)
   }
 }
 
