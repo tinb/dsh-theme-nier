@@ -33,7 +33,7 @@ Both fields accept whole seconds from 1 to 86400. Press Enter or leave the field
 
 Context compaction uses the native DSH indicator.
 
-![Cube animations from left to right — thinking, searching, working and connecting](docs/activity-preview.gif)
+![Cube animations from left to right — thinking, searching, working and connecting](docs/activity-preview.en.gif)
 
 ## Details
 

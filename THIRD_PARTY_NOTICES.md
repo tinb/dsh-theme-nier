@@ -15,7 +15,7 @@ original graphics, including the following work.
 - **Activity indicator.** The project's DSH running-status adapter drives a
   Canvas renderer built around eight projected cubes. Layer turns, a search
   marker, whole-cube rotation and alternating impacts appear in
-  `docs/activity-preview.gif`.
+  `docs/activity-preview.gif` and `docs/activity-preview.en.gif`.
 - **Demo.** The ringed planet in `docs/demo.gif` was generated from geometric
   shapes to illustrate custom ASCII rain. It is not a bundled preset.
 
