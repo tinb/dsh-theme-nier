@@ -65,11 +65,11 @@ dsh plugin --profile desktop add dsh-theme-nier
 To use a specific snapshot, paste the GitHub source below into **Plugins → Add plugin** or run the terminal command that follows.
 
 ```text
-github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
+github:tinb/dsh-theme-nier#92cdf25137a137245f71d5c580dcf7815baa64c5
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#92cdf25137a137245f71d5c580dcf7815baa64c5
 ```
 
 ### Enable the theme
