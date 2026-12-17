@@ -33,6 +33,7 @@ function mount(clock = performance) {
     disconnect() { observer = null }
   }
   const react = {
+    useState: init => [typeof init === 'function' ? init() : init, noop],
     useRef: () => ({ current: el }), useEffect(fn) { cleanup = fn() },
     createElement: (tag, props, ...children) => ({ tag, props, children }),
   }
@@ -45,7 +46,7 @@ function mount(clock = performance) {
   const slots = new Map()
   plugin.apply({
     effect(fn, label) { if (label.includes('alias-token')) fn() },
-    theme: { overrideTokens(_, layer) { tokens = layer } }, slots: { inject: (_, f) => f(), register: opts => slots.set(opts.name, opts) },
+    theme: { overrideTokens(_, layer) { tokens = layer } }, slots: { inject: (_, f) => f(), register: (opts, render) => slots.set(opts.name, { ...opts, render }) },
   })
   return { plugin, window, slots, tokens, el, motion, frames, document, cleanup: () => cleanup(),
     selectionChanged() {
@@ -297,9 +298,47 @@ test('rain waits the configured interval after settling and cancels on unload', 
   }
 })
 
+test('NieR settings follow all eight Desktop locales and fall back to English', () => {
+  for (const [lang, heading] of Object.entries({
+    'zh-CN': '右上角装饰', 'en-US': 'Upper-right decoration', 'ja-JP': '右上の装飾',
+    'es-ES': 'Decoración superior derecha', 'fr-FR': 'Décoration en haut à droite',
+    'de-DE': 'Dekoration oben rechts', 'ru-RU': 'Украшение в правом верхнем углу',
+    'pt-BR': 'Decoração no canto superior direito', 'und': 'Upper-right decoration',
+  })) {
+    const { slots, document } = mount()
+    document.documentElement.lang = lang
+    const section = slots.get('settings.section').render()
+    assert.equal(section.children[0].children[0], heading, lang)
+    const timers = section.children.filter(el => el?.tag === 'label')
+    assert.equal(timers.length, 2)
+    for (const timer of timers) {
+      assert.ok(timer.children[0] && timer.children[2], lang)
+      assert.equal(timer.children[1].props.defaultValue, 60)
+    }
+  }
+})
+
+test('settings offer a localized GitHub Star link without changing account state', () => {
+  for (const [lang, text] of [['zh-CN', '★ 去 GitHub 点星 ↗'], ['en', '★ Star on GitHub ↗']]) {
+    const { slots, document } = mount()
+    document.documentElement.lang = lang
+    const section = slots.get('settings.section').render()
+    const footer = section.children.find(el => el?.tag === 'footer')
+    const link = footer.children.find(el => el.tag === 'a')
+    assert.equal(link.children[0], text)
+    assert.equal(link.props.href, 'https://github.com/tinb/dsh-theme-nier')
+    assert.equal(link.props.target, '_blank')
+    assert.equal(link.props.rel, 'noopener noreferrer')
+    assert.equal(link.props.onClick, undefined)
+    assert.equal(link.props.className, 'nier-star')
+    assert.match(footer.props.className, /\bnier-actions\b/)
+  }
+})
+
 test('NieR settings buttons share the sweep and reduced-motion rules', () => {
   const css = mount().plugin.FRAME_CSS
   const rules = css.split('}').filter(rule => rule.includes('.nier-actions button'))
+  assert.ok(rules.some(rule => rule.includes('a.nier-star') && rule.includes('transition:background-position')))
   for (const part of ['transition:background-position .2s', ':focus-visible):not(:disabled)::before',
     ':focus-visible):not(:disabled)::after', ':disabled{opacity:.6', '[aria-pressed=true]']) {
     assert.ok(rules.some(rule => rule.includes(part)), part)

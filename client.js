@@ -561,8 +561,9 @@ window.__ModuleLoader__.load({
     const PAPER = '.mP3x-q_frame,.mP3x-q_centerCol,.mP3x-q_bottomRow,[class*="_centerCol"],[class*="_bottomRow"]';
     const SIDEBAR = '[data-sidebar-scrollport]';
     const SESSION_ROW = '[data-row-key^="session:"]';
-    const SWEEP_BUTTON = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],.nier-actions button)';
-    const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(.nier-actions button):focus-visible):not(:disabled)';
+    const SETTINGS_ACTION = '.nier-actions button,.nier-actions a.nier-star';
+    const SWEEP_BUTTON = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],' + SETTINGS_ACTION + ')';
+    const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(' + SETTINGS_ACTION + '):focus-visible):not(:disabled)';
     const FRAME_CSS = [
       '.nier-frame{position:fixed;inset:0;pointer-events:none;overflow:hidden;',
       '  animation:nier-frame-fade .9s ease both;}',
@@ -602,13 +603,16 @@ window.__ModuleLoader__.load({
       '.nier-sample{display:grid;place-items:center;min-height:240px;background:var(--dsw-alias-settings-card-fill);margin:16px 0;}',
       '.nier-sample canvas{display:block;width:210px;height:210px;}',
       'body[data-ds-dark-theme] .nier-sample canvas{filter:invert(1);}',
-      '.nier-time{display:flex;align-items:center;gap:8px;margin:10px 0;}',
+      '.nier-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;}',
       '.nier-time input{margin-left:auto;width:88px;background:transparent;border:1px solid currentColor;color:inherit;padding:4px 6px;}',
       '.nier-actions{display:flex;align-items:center;gap:18px 8px;flex-wrap:wrap;margin-bottom:18px;',
       '  --nier-selected-fill:var(--nier-btn-b);--nier-selected-ink:var(--nier-btn-text-hover);}',
-      '.nier-actions button{border:0;padding:6px 12px;cursor:pointer;overflow:visible;}',
+      SETTINGS_ACTION + '{border:0;padding:6px 12px;cursor:pointer;overflow:visible;}',
+      '.nier-project{margin:24px 0 8px;padding-top:18px;border-top:1px solid var(--nier-olive);gap:12px 18px;}',
+      '.nier-project p{flex:1 1 210px;margin:0;}',
+      '.nier-project a.nier-star{font-size:14px;text-decoration:none;white-space:nowrap;}',
       '.nier-actions button:disabled{cursor:default;}',
-      '.nier-actions button:focus-visible{outline:1px solid var(--nier-olive);outline-offset:3px;}',
+      ':is(' + SETTINGS_ACTION + '):focus-visible{outline:1px solid var(--nier-olive);outline-offset:3px;}',
       // Reverse the palette on the selected mode so it still sweeps on hover.
       '.nier-actions button[aria-pressed=true]{--nier-btn-a:var(--nier-selected-fill);--nier-btn-b:var(--dsw-alias-settings-card-fill);',
       '  --nier-rule-ink:var(--nier-olive);--nier-btn-text:var(--nier-selected-ink);--nier-btn-text-hover:var(--nier-olive);box-shadow:inset 3px 0 var(--nier-alert);}',
@@ -1017,9 +1021,187 @@ window.__ModuleLoader__.load({
       return h('canvas', { ref, width: 420, height: 420, 'aria-hidden': true });
     }
 
+    const ART_MESSAGES = {
+      zh: {
+        heading: "右上角装饰",
+        flower: "旋转白花",
+        rain: "字符雨",
+        add: "添加图片",
+        previous: "上一张",
+        next: "下一张",
+        remove: "移除这张",
+        interval: "字符画刷新间隔",
+        rotation: "白花旋转一圈",
+        seconds: "秒",
+        busy: "正在转换…",
+        invalid: "请输入 1 到 86400 之间的整数秒。",
+        storage: "无法保存，请检查本地存储空间和权限。",
+        skipped: "已添加 {n} 张，跳过重复、空白、超限或不支持的图片。",
+        timing: "图案成形后开始计时，多张图片随机轮换，不连续重复。旋转用时越长，白花转得越慢。",
+        privacy: "可多选 PNG、JPEG、WebP，每张最大 5 MB。只在本机保存字符画，不上传原图。移除最后一张会恢复白花。",
+        support: "喜欢这个主题？欢迎在仓库页点击 Star 支持项目。",
+        star: "去 GitHub 点星",
+      },
+      en: {
+        heading: "Upper-right decoration",
+        flower: "Spinning flower",
+        rain: "ASCII rain",
+        add: "Add images",
+        previous: "Previous",
+        next: "Next",
+        remove: "Remove image",
+        interval: "ASCII refresh interval",
+        rotation: "Time per flower rotation",
+        seconds: "s",
+        busy: "Converting…",
+        invalid: "Enter whole seconds from 1 to 86400.",
+        storage: "Check local storage space and permissions.",
+        skipped: "Added {n}. Skipped duplicate, empty, oversized or unsupported images.",
+        timing: "The timer starts after the rain settles. Multiple images rotate randomly without consecutive repeats. Longer turns slow the flower.",
+        privacy: "Select one or more PNG, JPEG or WebP images up to 5 MB each. Only ASCII grids are stored locally. Removing the last image restores the flower.",
+        support: "Enjoy the theme? Click Star on the repository page to support it.",
+        star: "Star on GitHub",
+      },
+      ja: {
+        heading: "右上の装飾",
+        flower: "回転する白い花",
+        rain: "文字の雨",
+        add: "画像を追加",
+        previous: "前へ",
+        next: "次へ",
+        remove: "画像を削除",
+        interval: "文字絵の更新間隔",
+        rotation: "花が一周する時間",
+        seconds: "秒",
+        busy: "変換中…",
+        invalid: "1～86400 の整数で秒数を入力してください。",
+        storage: "保存できません。空き容量とアクセス権を確認してください。",
+        skipped: "{n} 枚追加しました。重複、空白、容量超過、非対応の画像は除外しました。",
+        timing: "文字絵が完成するとタイマーが始まります。複数の画像は同じものが続かないようランダムに切り替わります。回転時間を長くすると花はゆっくり回ります。",
+        privacy: "PNG、JPEG、WebP を複数選択できます（各 5 MB まで）。文字絵だけを端末に保存し、元画像は送信しません。最後の画像を削除すると白い花に戻ります。",
+        support: "気に入ったらリポジトリの Star で応援してください。",
+        star: "GitHub でスターを付ける",
+      },
+      es: {
+        heading: "Decoración superior derecha",
+        flower: "Flor giratoria",
+        rain: "Lluvia ASCII",
+        add: "Añadir imágenes",
+        previous: "Anterior",
+        next: "Siguiente",
+        remove: "Eliminar imagen",
+        interval: "Intervalo de actualización ASCII",
+        rotation: "Duración de una vuelta",
+        seconds: "s",
+        busy: "Convirtiendo…",
+        invalid: "Introduce un número entero de segundos entre 1 y 86400.",
+        storage: "No se pudo guardar. Comprueba el espacio y los permisos.",
+        skipped: "Imágenes añadidas: {n}. Se omitieron las duplicadas, vacías, demasiado grandes o incompatibles.",
+        timing: "El tiempo empieza a contar cuando se forma la imagen. Las imágenes se alternan al azar sin repetirse de forma consecutiva. Una duración mayor ralentiza el giro.",
+        privacy: "Selecciona archivos PNG, JPEG o WebP de hasta 5 MB cada uno. Solo se guarda el arte ASCII en el dispositivo. No se suben los originales. Al eliminar la última imagen vuelve la flor.",
+        support: "¿Te gusta el tema? Pulsa Star en el repositorio para apoyarlo.",
+        star: "Dar una estrella en GitHub",
+      },
+      fr: {
+        heading: "Décoration en haut à droite",
+        flower: "Fleur en rotation",
+        rain: "Pluie ASCII",
+        add: "Ajouter des images",
+        previous: "Précédente",
+        next: "Suivante",
+        remove: "Retirer cette image",
+        interval: "Intervalle de rafraîchissement ASCII",
+        rotation: "Durée d’un tour",
+        seconds: "s",
+        busy: "Conversion…",
+        invalid: "Saisissez un nombre entier de secondes entre 1 et 86400.",
+        storage: "Échec de l’enregistrement. Vérifiez l’espace disponible et les autorisations.",
+        skipped: "Images ajoutées : {n}. Les doublons et les images vides, trop grandes ou incompatibles ont été ignorés.",
+        timing: "Le décompte commence une fois l’image formée. Les images défilent au hasard sans répétition immédiate. Plus la durée est longue, plus la fleur tourne lentement.",
+        privacy: "Sélectionnez des PNG, JPEG ou WebP de 5 Mo maximum chacun. Seul le dessin ASCII est conservé localement. Les originaux ne sont pas envoyés. La fleur revient après le retrait de la dernière image.",
+        support: "Ce thème vous plaît ? Cliquez sur Star sur la page du dépôt.",
+        star: "Donner une étoile sur GitHub",
+      },
+      de: {
+        heading: "Dekoration oben rechts",
+        flower: "Drehende Blume",
+        rain: "ASCII-Regen",
+        add: "Bilder hinzufügen",
+        previous: "Zurück",
+        next: "Weiter",
+        remove: "Bild entfernen",
+        interval: "Intervall für ASCII-Bilder",
+        rotation: "Dauer einer Umdrehung",
+        seconds: "s",
+        busy: "Konvertierung läuft…",
+        invalid: "Gib eine ganze Zahl zwischen 1 und 86400 Sekunden ein.",
+        storage: "Speichern fehlgeschlagen. Prüfe Speicherplatz und Berechtigungen.",
+        skipped: "Hinzugefügte Bilder: {n}. Doppelte, leere, zu große oder nicht unterstützte Bilder wurden übersprungen.",
+        timing: "Die Zeit läuft, sobald das Bild fertig ist. Die Bilder wechseln zufällig ohne direkte Wiederholung. Je länger die Dauer, desto langsamer dreht sich die Blume.",
+        privacy: "Mehrere PNG-, JPEG- oder WebP-Dateien mit je bis zu 5 MB möglich. Nur ASCII-Bilder werden lokal gespeichert. Originale werden nicht hochgeladen. Nach Entfernen des letzten Bildes erscheint wieder die Blume.",
+        support: "Gefällt dir das Theme? Unterstütze es mit einem Klick auf Star im Repository.",
+        star: "Auf GitHub einen Stern geben",
+      },
+      ru: {
+        heading: "Украшение в правом верхнем углу",
+        flower: "Вращающийся цветок",
+        rain: "ASCII-дождь",
+        add: "Добавить изображения",
+        previous: "Назад",
+        next: "Вперёд",
+        remove: "Удалить изображение",
+        interval: "Интервал смены ASCII-рисунков",
+        rotation: "Время полного оборота",
+        seconds: "с",
+        busy: "Преобразование…",
+        invalid: "Введите целое число секунд от 1 до 86400.",
+        storage: "Не удалось сохранить. Проверьте свободное место и права доступа.",
+        skipped: "Добавлено изображений: {n}. Пропущены дубликаты, пустые, слишком большие или неподдерживаемые изображения.",
+        timing: "Отсчёт начинается после появления рисунка. Изображения сменяются случайно без повторов подряд. Чем больше время оборота, тем медленнее вращается цветок.",
+        privacy: "Выберите файлы PNG, JPEG или WebP до 5 МБ каждый. На устройстве сохраняются только ASCII-рисунки. Оригиналы не отправляются. После удаления последнего изображения снова появится цветок.",
+        support: "Нравится тема? Нажмите Star на странице репозитория.",
+        star: "Поставить звезду на GitHub",
+      },
+      pt: {
+        heading: "Decoração no canto superior direito",
+        flower: "Flor giratória",
+        rain: "Chuva ASCII",
+        add: "Adicionar imagens",
+        previous: "Anterior",
+        next: "Seguinte",
+        remove: "Remover imagem",
+        interval: "Intervalo de atualização ASCII",
+        rotation: "Tempo por volta",
+        seconds: "s",
+        busy: "Convertendo…",
+        invalid: "Insira um número inteiro de segundos entre 1 e 86400.",
+        storage: "Não foi possível salvar. Verifique o espaço disponível e as permissões.",
+        skipped: "Imagens adicionadas: {n}. Imagens duplicadas, vazias, grandes demais ou incompatíveis foram ignoradas.",
+        timing: "A contagem começa quando a imagem se forma. As imagens alternam aleatoriamente sem repetições consecutivas. Quanto maior a duração, mais devagar a flor gira.",
+        privacy: "Selecione arquivos PNG, JPEG ou WebP de até 5 MB cada. Apenas a arte ASCII é salva no dispositivo. Os originais não são enviados. A flor volta ao remover a última imagem.",
+        support: "Gostou do tema? Clique em Star na página do repositório para apoiar o projeto.",
+        star: "Dar uma estrela no GitHub",
+      },
+    };
+
+    function artMessages() {
+      const lang = (document.documentElement.lang || window.navigator.language || 'en').toLowerCase().split(/[-_]/)[0];
+      return Object.hasOwn(ART_MESSAGES, lang) ? ART_MESSAGES[lang] : ART_MESSAGES.en;
+    }
+
     function ArtSettings() {
-      const zh = /^zh/i.test(document.documentElement.lang || window.navigator.language);
-      const t = (cn, en) => zh ? cn : en;
+      const [msg, setMessages] = React.useState(artMessages);
+      React.useEffect(() => {
+        const sync = () => setMessages(artMessages());
+        const observer = new MutationObserver(sync);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        window.addEventListener('languagechange', sync);
+        sync();
+        return () => {
+          observer.disconnect();
+          window.removeEventListener('languagechange', sync);
+        };
+      }, []);
       const { rain, images, rotation, interval } = useArt();
       const [notice, notify] = React.useState('');
       const [busy, setBusy] = React.useState(false);
@@ -1038,7 +1220,7 @@ window.__ModuleLoader__.load({
           notify('');
           return true;
         } catch {
-          notify(t('无法保存，请检查本地存储空间和权限。', 'Check local storage space and permissions.'));
+          notify({ key: 'storage' });
           return false;
         }
       }
@@ -1074,9 +1256,7 @@ window.__ModuleLoader__.load({
           if (!save({ images: next, rain: true })) return;
           select(previous.length);
         }
-        if (count < files.length) notify(t(
-          '已添加 ' + count + ' 张，跳过重复、空白、超限或不支持的图片。',
-          'Added ' + count + '. Skipped duplicate, empty, oversized or unsupported images.'));
+        if (count < files.length) notify({ key: 'skipped', count });
       }
 
       const button = (label, onClick, pressed) => h('button', {
@@ -1092,30 +1272,34 @@ window.__ModuleLoader__.load({
             const n = el.valueAsNumber;
             if (!validSeconds(n)) {
               el.value = value;
-              notify(t('请输入 1 到 86400 之间的整数秒。', 'Enter whole seconds from 1 to 86400.'));
+              notify({ key: 'invalid' });
             } else if (n !== value && !save({ [key]: n })) el.value = value;
           },
-        }), t('秒', 's'));
+        }), msg.seconds);
       return h('section', { className: 'nier-options' },
-        h('h3', null, t('右上角装饰', 'Upper-right decoration')),
+        h('h3', null, msg.heading),
         h('div', { className: 'nier-sample' }, rain ? h(ArtPreview, { rows: images[current] }) : h(Flower, { rotation })),
         rain && h('div', { className: 'nier-actions' },
-          images.length > 1 && button(t('上一张', 'Previous'), () => select((current + images.length - 1) % images.length)),
+          images.length > 1 && button(msg.previous, () => select((current + images.length - 1) % images.length)),
           h('span', null, (current + 1) + ' / ' + images.length),
-          images.length > 1 && button(t('下一张', 'Next'), () => select((current + 1) % images.length)),
-          button(t('移除这张', 'Remove image'), () => save({ images: images.filter((_, i) => i !== current) }))),
+          images.length > 1 && button(msg.next, () => select((current + 1) % images.length)),
+          button(msg.remove, () => save({ images: images.filter((_, i) => i !== current) }))),
         h('div', { className: 'nier-actions' },
-          button(t('旋转白花', 'Spinning flower'), () => save({ rain: false }), !rain),
-          images.length > 0 && button(t('字符雨', 'ASCII rain'), () => save({ rain: true }), rain),
-          button(t('添加图片', 'Add images'), () => input.current.click())),
+          button(msg.flower, () => save({ rain: false }), !rain),
+          images.length > 0 && button(msg.rain, () => save({ rain: true }), rain),
+          button(msg.add, () => input.current.click())),
         h('input', { ref: input, type: 'file', multiple: true, hidden: true, accept: 'image/png,image/jpeg,image/webp', onChange: choose }),
-        seconds('interval', t('字符画刷新间隔', 'ASCII refresh interval'), interval),
-        seconds('rotation', t('白花旋转一圈', 'Time per flower rotation'), rotation),
-        h('p', null, t('图案成形后开始计时，多张图片随机轮换，不连续重复。旋转用时越长，白花转得越慢。',
-          'The timer starts after the rain settles. Multiple images rotate randomly without consecutive repeats. Longer turns slow the flower.')),
-        h('p', null, t('可多选 PNG、JPEG、WebP，每张最大 5 MB。只在本机保存字符画，不上传原图。移除最后一张会恢复白花。',
-          'Select one or more PNG, JPEG or WebP images up to 5 MB each. Only ASCII grids are stored locally. Removing the last image restores the flower.')),
-        h('div', { role: 'status' }, busy ? t('正在转换…', 'Converting…') : notice));
+        seconds('interval', msg.interval, interval),
+        seconds('rotation', msg.rotation, rotation),
+        h('p', null, msg.timing),
+        h('p', null, msg.privacy),
+        h('div', { role: 'status' }, busy ? msg.busy : notice && msg[notice.key].replace('{n}', notice.count)),
+        h('footer', { className: 'nier-actions nier-project' },
+          h('p', null, msg.support),
+          h('a', {
+            className: 'nier-star', href: 'https://github.com/tinb/dsh-theme-nier',
+            target: '_blank', rel: 'noopener noreferrer',
+          }, '★ ' + msg.star + ' ↗')));
     }
 
     function YorhaAscii({ images, interval = DEFAULT_SECONDS }) {
