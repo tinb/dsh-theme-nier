@@ -50,11 +50,11 @@ The theme targets the DSH web interface, including Desktop. Development and manu
 Open **Plugins → Add plugin** and paste the GitHub source below. You can also run the Desktop command in a terminal. Replace `desktop` with `web` or your custom profile name as needed.
 
 ```text
-github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
+github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
 
 Restart DSH Desktop or the web service and confirm the theme is enabled in Plugins. Switch palettes under **Settings → General → Appearance**.

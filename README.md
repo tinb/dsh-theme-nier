@@ -50,11 +50,11 @@
 在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址。也可以直接运行下面的 Desktop 命令。Web 用户请将 `desktop` 换成 `web`，自定义配置请使用实际名称。
 
 ```text
-github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
+github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier#12276cc73bbb37922f5e8f26c80306d052fda395
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
 
 安装后重启对应的 DSH 客户端或 Web 服务，在插件页确认主题已启用。打开 **设置 → 通用 → 外观** 切换明暗模式。
