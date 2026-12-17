@@ -2,6 +2,11 @@
 
 **简体中文** · [English](README.en.md) · [安装](#安装) · [更新记录](CHANGELOG.md)
 
+[![CI](https://github.com/tinb/dsh-theme-nier/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/tinb/dsh-theme-nier/actions/workflows/release.yml)
+[![npm](https://img.shields.io/npm/v/dsh-theme-nier)](https://www.npmjs.com/package/dsh-theme-nier)
+[![GitHub Release](https://img.shields.io/github/v/release/tinb/dsh-theme-nier)](https://github.com/tinb/dsh-theme-nier/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-57544a)](LICENSE)
+
 把《尼尔：机械纪元》的视觉风格带到 DeepSeek Harness。
 
 ![螺旋启动环、旋转白花、字符雨、立方体动效和深浅模式切换](docs/demo.gif)
@@ -45,9 +50,19 @@
 
 适用于 DSH 的 Web 界面和使用该界面的 Desktop 客户端。开发和手动检查环境为 Windows 上的 DSH Desktop `0.3.0-rc.2`，插件声明的版本范围为 `^0.3.0-rc.2`。请先停用其他会改写配色或运行指示器的插件，避免样式重叠。
 
+下方命令以 `desktop` 配置为例。Web 用户请将 `desktop` 换成 `web`，自定义配置请使用实际名称。
+
+### 从 npm 安装（推荐）
+
+运行以下命令，从 npm 安装最新版 [dsh-theme-nier](https://www.npmjs.com/package/dsh-theme-nier)。
+
+```sh
+dsh plugin --profile desktop add dsh-theme-nier
+```
+
 ### 从固定提交安装
 
-在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址。也可以直接运行下面的 Desktop 命令。Web 用户请将 `desktop` 换成 `web`，自定义配置请使用实际名称。
+如需固定版本，在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址，或运行后面的终端命令。
 
 ```text
 github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
@@ -56,6 +71,8 @@ github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```sh
 dsh plugin --profile desktop add github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
+
+### 启用主题
 
 安装后重启对应的 DSH 客户端或 Web 服务，在插件页确认主题已启用。打开 **设置 → 通用 → 外观** 切换明暗模式。
 

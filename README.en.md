@@ -2,6 +2,11 @@
 
 [简体中文](README.md) · **English** · [Install](#install) · [Changelog](CHANGELOG.md)
 
+[![CI](https://github.com/tinb/dsh-theme-nier/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/tinb/dsh-theme-nier/actions/workflows/release.yml)
+[![npm](https://img.shields.io/npm/v/dsh-theme-nier)](https://www.npmjs.com/package/dsh-theme-nier)
+[![GitHub Release](https://img.shields.io/github/v/release/tinb/dsh-theme-nier)](https://github.com/tinb/dsh-theme-nier/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-57544a)](LICENSE)
+
 Bring the visual style of NieR:Automata to DeepSeek Harness.
 
 ![Startup, spinning flower, ASCII rain, cube animations and dark mode](docs/demo.gif)
@@ -45,9 +50,19 @@ Context compaction uses the native DSH indicator.
 
 The theme targets the DSH web interface, including Desktop. Development and manual checks used DSH Desktop `0.3.0-rc.2` on Windows. The declared DSH range is `^0.3.0-rc.2`. Disable competing themes and status indicator plugins to avoid overlapping styles.
 
+The commands below use the `desktop` profile. For Web, replace `desktop` with `web`. If you use a custom profile, enter its name instead.
+
+### Install from npm (recommended)
+
+Run this command to install the latest version of [dsh-theme-nier](https://www.npmjs.com/package/dsh-theme-nier) from npm.
+
+```sh
+dsh plugin --profile desktop add dsh-theme-nier
+```
+
 ### Install from a pinned commit
 
-Open **Plugins → Add plugin** and paste the GitHub source below. You can also run the Desktop command in a terminal. Replace `desktop` with `web` or your custom profile name as needed.
+To use a specific snapshot, paste the GitHub source below into **Plugins → Add plugin** or run the terminal command that follows.
 
 ```text
 github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
@@ -56,6 +71,8 @@ github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```sh
 dsh plugin --profile desktop add github:tinb/dsh-theme-nier#ac5146351540075f40af0976704018c8e06af732
 ```
+
+### Enable the theme
 
 Restart DSH Desktop or the web service and confirm the theme is enabled in Plugins. Switch palettes under **Settings → General → Appearance**.
 
