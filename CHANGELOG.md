@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 1.1.9
+
+- NieR 设置页跟随 DSH 界面语言，支持中文、英文、日语、西班牙语、法语、德语、俄语和葡萄牙语。
+- 设置页底部新增 GitHub 点星入口，点击后打开项目仓库，由用户自行确认 Star。
+- NieR settings follow the DSH interface language in Chinese, English, Japanese, Spanish, French, German, Russian and Portuguese.
+- Added a link at the bottom of settings that opens the repository so you can star the project on GitHub.
+
 ## 1.1.8
 
 - 默认显示旋转的五瓣 ASCII 白花，支持导入多张图片生成字符雨，分别设置旋转速度和刷新间隔。
