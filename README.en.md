@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English** · [Install](#install) · [Changelog](CHANGELOG.md)
 
-Bring the menu style of NieR:Automata to DeepSeek Harness. Warm beige and olive-black palettes share a fine grid, a diamond selection pointer and two-tone buttons.
+Bring the visual style of NieR:Automata to DeepSeek Harness.
 
 ![Startup, spinning flower, ASCII rain, cube animations and dark mode](docs/demo.gif)
 
@@ -10,22 +10,9 @@ Bring the menu style of NieR:Automata to DeepSeek Harness. Warm beige and olive-
 | :---: | :---: |
 | [![Light theme with a rotating ASCII flower](docs/screenshot-light.png)](docs/screenshot-light.png) | [![Dark theme with a rotating ASCII flower](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
-<details>
-<summary>Open the offline demo and keyboard controls</summary>
-
-Download [demo.html](docs/demo.html) from the repository and open it offline. The loop shows the startup ring, rotating flower, sidebar selection, button sweep, ASCII rain, all four activity states and the switch to dark mode. The page uses placeholders and a procedurally drawn planet. It reads no DSH data. The planet is a demo sample only.
-
-Press **F** for fullscreen, **Enter** to play once, **Space** to pause or resume, and **R** to restart the loop. The arrow keys step by 0.1 seconds. The flower runs at 15× speed and the indicator is enlarged for recording.
-
-</details>
-
 ## Customize the upper-right corner
 
-<p align="center">
-  <img src="docs/ascii-flower-mirror.gif" width="210" alt="Five ASCII petals pass in front of one another as the flower turns around its tilted stem">
-</p>
-
-The upper-right corner shows a five-petaled ASCII flower by default. It leans 30° to the left and turns once per minute. The preview runs at **15× speed**.
+A five-petaled white ASCII flower appears in the upper-right corner by default.
 
 Open **Settings → NieR** to switch between **Spinning flower** and **ASCII rain**.
 
@@ -44,18 +31,9 @@ Both fields accept whole seconds from 1 to 86400. Press Enter or leave the field
 
 ## Activity indicator
 
-Eight cubes move smoothly between four formations. The first three also rotate once every 12 seconds.
-
-| State | Motion |
-| --- | --- |
-| Thinking | One layer of the 2 × 2 × 2 cube turns quickly, then eases to a stop. |
-| Searching | An orange dot can travel between any two cubes, lighting each one from within. Its thin trail fades over one second and changes from black to pale in dark mode. |
-| Working | The whole cube accelerates through quarter turns around X, Y and Z in sequence, pausing briefly after each turn. |
-| Connecting | The cubes form a row. The two ends take turns striking it. |
-
 Context compaction uses the native DSH indicator.
 
-![Cube animations for thinking, searching, working and connecting](docs/activity-preview.gif)
+![Cube animations from left to right — thinking, searching, working and connecting](docs/activity-preview.gif)
 
 ## Details
 
