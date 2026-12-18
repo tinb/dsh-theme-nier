@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 1.1.10
+
+- 为对话根容器与主题纸面规则增加结构化 CSS Module 回退与分层解析，避免 DSH 升级重生成哈希类名后右上角白花与字符雨失效。
+- 将分散的 `document.body` 与侧栏监听合并为 3 个按引用计数启停的共享观察器中心，并移除侧栏指针与双竖线的定时轮询，改为纯事件与尺寸驱动。
+- Added tiered structural fallbacks for the conversation root and paper rules so DSH CSS-module hash changes no longer break the upper-right flower or ASCII rain.
+- Consolidated scattered observers into three ref-counted hubs and replaced sidebar polling intervals with event- and resize-driven updates.
+
 ## 1.1.9
 
 - NieR 设置页跟随 DSH 界面语言，支持中文、英文、日语、西班牙语、法语、德语、俄语和葡萄牙语。
