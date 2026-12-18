@@ -638,3 +638,662 @@ test('connection ends slow down on release and accelerate sharply on impact', ()
   assert.ok(steps[4] < steps[5] && steps[5] < steps[6] && steps[6] < steps[7])
   assert.ok(steps[7] > 5.6 * .5)
 })
+
+function createMockNode(tag = 'div', props = {}) {
+  const attrs = new Map()
+  const children = []
+  const node = {
+    nodeType: 1,
+    tagName: tag.toUpperCase(),
+    className: props.className || '',
+    _isDocRoot: Boolean(props.isDocRoot),
+    get isConnected() {
+      let cur = this
+      while (cur.parentNode) cur = cur.parentNode
+      return Boolean(cur._isDocRoot)
+    },
+    parentNode: null,
+    get parentElement() { return this.parentNode },
+    children,
+    get firstChild() { return children[0] || null },
+    get firstElementChild() { return children[0] || null },
+    scrollTop: props.scrollTop || 0,
+    offsetHeight: 20,
+    style: {},
+    classList: {
+      _set: new Set((props.className || '').split(/\s+/).filter(Boolean)),
+      add(...names) { names.forEach(n => this._set.add(n)); node.className = [...this._set].join(' ') },
+      remove(...names) { names.forEach(n => this._set.delete(n)); node.className = [...this._set].join(' ') },
+      toggle(name, force) {
+        const has = this._set.has(name)
+        const next = force === undefined ? !has : Boolean(force)
+        if (next) this._set.add(name)
+        else this._set.delete(name)
+        node.className = [...this._set].join(' ')
+      },
+      contains(name) { return this._set.has(name) },
+    },
+    setAttribute(k, v) { attrs.set(k, String(v)) },
+    removeAttribute(k) { attrs.delete(k) },
+    getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null },
+    hasAttribute(k) { return attrs.has(k) },
+    getBoundingClientRect: props.getBoundingClientRect || (() => ({ top: 10, bottom: 200, left: 40, width: 120, height: 190 })),
+    append(...nodes) {
+      for (const child of nodes) {
+        if (!child || typeof child !== 'object') continue
+        if (child.parentNode) child.parentNode.removeChild(child)
+        child.parentNode = node
+        children.push(child)
+      }
+    },
+    insertBefore(child, ref) {
+      if (child.parentNode) child.parentNode.removeChild(child)
+      child.parentNode = node
+      const idx = ref ? children.indexOf(ref) : -1
+      if (idx === -1) children.push(child)
+      else children.splice(idx, 0, child)
+      return child
+    },
+    removeChild(child) {
+      const idx = children.indexOf(child)
+      if (idx !== -1) children.splice(idx, 1)
+      child.parentNode = null
+      return child
+    },
+    remove() { if (node.parentNode) node.parentNode.removeChild(node) },
+    contains(other) {
+      if (other === node) return true
+      return children.some(c => c.contains(other))
+    },
+    closest(selector) {
+      let cur = node
+      while (cur && cur.nodeType === 1) {
+        if (cur.matches(selector)) return cur
+        cur = cur.parentNode
+      }
+      return null
+    },
+    matches(selector) {
+      return splitTopLevel(selector).some(part => matchSimpleSelector(node, part.trim()))
+    },
+    querySelector(selector) {
+      return node.querySelectorAll(selector)[0] || null
+    },
+    querySelectorAll(selector) {
+      const found = []
+      const walk = cur => {
+        for (const c of cur.children) {
+          if (c.matches(selector)) found.push(c)
+          walk(c)
+        }
+      }
+      walk(node)
+      return found
+    },
+  }
+  for (const [k, v] of Object.entries(props.attrs || {})) attrs.set(k, String(v))
+  return node
+}
+
+function splitTopLevel(selector) {
+  const parts = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < selector.length; i += 1) {
+    const ch = selector[i]
+    if (ch === '(' || ch === '[') depth += 1
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1)
+    else if (ch === ',' && depth === 0) {
+      parts.push(selector.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(selector.slice(start))
+  return parts
+}
+
+function matchSimpleSelector(node, sel) {
+  if (!sel) return false
+  if (sel.includes(':has(') || sel.includes(':not(') || sel.includes(' ')) {
+    // Support the structural selectors used by CONVERSATION_ROOT_SELECTORS.
+    if (sel === '[class*="_centerCol"] [class*="_root"]:has([data-composer-seat])') {
+      return hasClassSubstr(node, '_root') && hasAncestor(node, a => hasClassSubstr(a, '_centerCol')) && Boolean(node.querySelector('[data-composer-seat]'))
+    }
+    if (sel === '[class*="_centerCol"] > [class*="_root"]') {
+      return hasClassSubstr(node, '_root') && node.parentNode && hasClassSubstr(node.parentNode, '_centerCol')
+    }
+    if (sel === '[class*="_root"]:has([data-composer-seat]):not(:has([data-sidebar-scrollport], [class*="_root"] [data-composer-seat]))') {
+      return hasClassSubstr(node, '_root')
+        && Boolean(node.querySelector('[data-composer-seat]'))
+        && !node.querySelector('[data-sidebar-scrollport]')
+        && !node.querySelectorAll('[class*="_root"]').some(inner => Boolean(inner.querySelector('[data-composer-seat]')))
+    }
+    const parts = sel.trim().split(/\s+/)
+    if (parts.length > 1) {
+      return matchAtom(node, parts[parts.length - 1]) && hasAncestor(node, a => matchAtom(a, parts[0]))
+    }
+  }
+  return matchAtom(node, sel)
+}
+
+function hasClassSubstr(node, sub) {
+  return typeof node.className === 'string' && node.className.includes(sub)
+}
+
+function hasAncestor(node, pred) {
+  let cur = node.parentNode
+  while (cur) {
+    if (pred(cur)) return true
+    cur = cur.parentNode
+  }
+  return false
+}
+
+function matchAtom(node, atom) {
+  if (atom === '.an3WzG_root') return node.className.split(/\s+/).includes('an3WzG_root')
+  if (atom === '[class*="_centerCol"]') return hasClassSubstr(node, '_centerCol')
+  if (atom === '[class*="_root"]') return hasClassSubstr(node, '_root')
+  if (atom === '[data-composer-seat]') return node.hasAttribute('data-composer-seat')
+  if (atom === '[data-sidebar-scrollport]') return node.hasAttribute('data-sidebar-scrollport')
+  if (atom === '[data-chat-running]') return node.hasAttribute('data-chat-running')
+  if (atom.includes('[data-row-key^="session:"][aria-selected="true"]')) {
+    return (node.getAttribute('data-row-key') || '').startsWith('session:') && node.getAttribute('aria-selected') === 'true'
+  }
+  if (atom === '[data-row-key^="session:"]') return (node.getAttribute('data-row-key') || '').startsWith('session:')
+  return false
+}
+
+function mountFull() {
+  const events = new EventTarget()
+  const motion = Object.assign(new EventTarget(), { matches: false })
+  const frames = new Map()
+  const cleanups = []
+  const mutationObservers = new Set()
+  const resizeObservers = new Set()
+  let intervalCalls = 0
+  let id = 0
+  let registered
+  const ctx2d = { drawImage: noop, setTransform: noop, clearRect: noop, fillText: noop }
+  const makeCanvas = () => Object.assign(createMockNode('canvas'), { getContext: () => ctx2d })
+  const body = createMockNode('body')
+  const head = createMockNode('head')
+  const documentElement = Object.assign(createMockNode('html', { isDocRoot: true }), { clientHeight: 800 })
+  documentElement.append(head, body)
+  const fonts = new EventTarget()
+  const document = Object.assign(events, {
+    body, head, documentElement, fonts, hidden: false,
+    createElement: tag => tag === 'canvas' ? makeCanvas() : createMockNode(tag),
+    querySelector: sel => body.querySelector(sel),
+    querySelectorAll: sel => body.querySelectorAll(sel),
+  })
+  const window = Object.assign(new EventTarget(), {
+    __ModuleLoader__: { load: module => { registered = module } },
+    matchMedia: () => motion,
+    getComputedStyle: () => ({ getPropertyValue: () => '#4e4b42' }),
+    requestAnimationFrame(fn) { frames.set(++id, fn); return id },
+    cancelAnimationFrame: key => frames.delete(key),
+    setTimeout(fn) { frames.set(++id, fn); return id },
+    clearTimeout: key => frames.delete(key),
+    setInterval(fn) { intervalCalls += 1; frames.set(++id, fn); return id },
+    clearInterval: key => frames.delete(key),
+  })
+  class MutationObserver {
+    constructor(fn) {
+      this.fn = fn
+      this.observations = new Map()
+      this.queue = []
+      this.disconnects = 0
+    }
+    get active() { return this.observations.size > 0 }
+    get target() { return this.observations.keys().next().value || null }
+    get options() { return this.observations.values().next().value || null }
+    observe(target, options) {
+      this.observations.set(target, options)
+      mutationObservers.add(this)
+    }
+    disconnect() {
+      if (this.observations.size > 0) this.disconnects += 1
+      this.observations.clear()
+      this.queue.length = 0
+      mutationObservers.delete(this)
+    }
+  }
+  class ResizeObserver {
+    constructor(fn) { this.fn = fn; this.targets = new Set() }
+    observe(target) { this.targets.add(target); resizeObservers.add(this) }
+    disconnect() { this.targets.clear(); resizeObservers.delete(this) }
+  }
+  const refNodes = []
+  const hookStates = new Map()
+  const compCleanups = new Map()
+  let hookIdx = 0
+  let effectsRan = new Set()
+  let activeComp = null
+  const react = {
+    useState(init) {
+      const key = activeComp || 'default'
+      if (!hookStates.has(key)) hookStates.set(key, [])
+      const stateArr = hookStates.get(key)
+      const idx = hookIdx++
+      if (!(idx in stateArr)) stateArr[idx] = typeof init === 'function' ? init() : init
+      return [stateArr[idx], v => { stateArr[idx] = typeof v === 'function' ? v(stateArr[idx]) : v }]
+    },
+    useRef: () => { const node = makeCanvas(); refNodes.push(node); return { current: node } },
+    useEffect(fn, deps) {
+      const key = activeComp || fn
+      if (deps && deps.length === 0 && effectsRan.has(key)) return
+      effectsRan.add(key)
+      const c = fn()
+      if (typeof c === 'function') {
+        cleanups.push(c)
+        if (activeComp) compCleanups.set(activeComp, c)
+      }
+    },
+    createElement: (tag, props, ...children) => ({ tag, props, children }),
+  }
+  const reactDom = { createPortal: (child, container) => ({ portal: true, child, container }) }
+  vm.runInNewContext(
+    source.replace(
+      'name: SOURCE,',
+      'name: SOURCE, FRAME_CSS, CONVERSATION_ROOT, resolveConversationRoot, AsciiLayer, ConversationPointer, ConversationRules, YorhaAscii, install,',
+    ),
+    { window, document, MutationObserver, ResizeObserver, performance },
+  )
+  const plugin = registered.factory(req => req === 'react-dom' ? reactDom : react)
+  return {
+    plugin, window, document, body, fonts, frames, refNodes, mutationObservers, resizeObservers,
+    renderComponent(Comp) {
+      activeComp = Comp
+      hookIdx = 0
+      try {
+        return Comp()
+      } finally {
+        activeComp = null
+      }
+    },
+    unmountComponent(Comp) {
+      const fn = compCleanups.get(Comp)
+      if (fn) {
+        compCleanups.delete(Comp)
+        const idx = cleanups.indexOf(fn)
+        if (idx !== -1) cleanups.splice(idx, 1)
+        effectsRan.delete(Comp)
+        hookStates.delete(Comp)
+        fn()
+      }
+    },
+    getIntervalCalls: () => intervalCalls,
+    flushFrames() {
+      for (const [key, fn] of Array.from(frames)) { frames.delete(key); fn(performance.now()) }
+    },
+    queueMutation(target, mutations = [{ type: 'childList', target, addedNodes: [{ nodeType: 1 }], removedNodes: [] }]) {
+      const normalized = mutations.map(m => (m.target ? m : { ...m, target }))
+      for (const obs of Array.from(mutationObservers)) {
+        if (!obs.active) continue
+        for (const m of normalized) {
+          const recTarget = m.target
+          let matched = false
+          for (const [obsTarget, opts] of obs.observations) {
+            const targetMatch = obsTarget === recTarget || (opts?.subtree && obsTarget.contains(recTarget))
+            if (!targetMatch) continue
+            if (m.type === 'childList' && opts?.childList) { matched = true; break }
+            if (m.type === 'attributes' && opts?.attributes
+              && (!opts.attributeFilter || opts.attributeFilter.includes(m.attributeName))) {
+              matched = true; break
+            }
+          }
+          if (matched) obs.queue.push(m)
+        }
+      }
+    },
+    flushMutations() {
+      for (const obs of Array.from(mutationObservers)) {
+        if (!obs.active || obs.queue.length === 0) continue
+        const batch = obs.queue.splice(0, obs.queue.length)
+        obs.fn(batch)
+      }
+    },
+    triggerMutation(target, mutations) {
+      this.queueMutation(target, mutations)
+      this.flushMutations()
+    },
+    triggerResize(target) {
+      for (const obs of Array.from(resizeObservers)) {
+        if (obs.targets.has(target)) obs.fn([])
+      }
+    },
+    cleanupAll() {
+      effectsRan.clear()
+      hookStates.clear()
+      compCleanups.clear()
+      while (cleanups.length) cleanups.pop()()
+    },
+  }
+}
+
+test('resolveConversationRoot enforces priority tiers, upgrades provisional hosts, detaches cleanly, and handles :has()-free engines', () => {
+  const t = mountFull()
+  const { resolveConversationRoot, AsciiLayer, FRAME_CSS } = t.plugin
+
+  // 1. Exact legacy class wins at tier 0.
+  const exact = createMockNode('div', { className: 'an3WzG_root' })
+  t.body.append(exact)
+  let res = resolveConversationRoot(t.document)
+  assert.equal(res.el, exact)
+  assert.equal(res.tier, 0)
+  assert.equal(res.primary, true)
+  exact.remove()
+
+  // 2. Provisional _centerCol > _root without composer upgrades when real root mounts.
+  const sidebar = createMockNode('div', { attrs: { 'data-sidebar-scrollport': '' } })
+  const sidebarRoot = createMockNode('div', { className: 's1DeB4_root' })
+  sidebar.append(sidebarRoot)
+  const shellRoot = createMockNode('div', { className: 'aPp99_root' })
+  const centerCol = createMockNode('div', { className: 'nEwH4s_centerCol' })
+  const dialogRoot = createMockNode('div', { className: 'dIaL0g_root' })
+  centerCol.append(dialogRoot)
+  shellRoot.append(sidebar, centerCol)
+  t.body.append(shellRoot)
+
+  res = resolveConversationRoot(t.document)
+  assert.equal(res.el, dialogRoot)
+  assert.equal(res.primary, false)
+
+  t.renderComponent(AsciiLayer)
+  const portal = t.renderComponent(AsciiLayer)
+  assert.equal(portal.portal, true)
+  assert.equal(portal.container.parentNode, dialogRoot)
+  assert.equal(dialogRoot.hasAttribute('data-nier-ascii-host'), true)
+
+  const rehashedRoot = createMockNode('div', { className: 'x9K2mP_root' })
+  const seat = createMockNode('div', { attrs: { 'data-composer-seat': '' } })
+  rehashedRoot.append(seat)
+  centerCol.append(rehashedRoot)
+  t.triggerMutation(centerCol)
+  t.flushFrames()
+  assert.equal(portal.container.parentNode, rehashedRoot)
+  assert.equal(dialogRoot.hasAttribute('data-nier-ascii-host'), false)
+  assert.equal(rehashedRoot.hasAttribute('data-nier-ascii-host'), true)
+
+  // Exact .an3WzG_root overrides tier-1 fallback even after mount.
+  const exactRoot = createMockNode('div', { className: 'an3WzG_root' })
+  centerCol.append(exactRoot)
+  t.triggerMutation(centerCol)
+  t.flushFrames()
+  assert.equal(portal.container.parentNode, exactRoot)
+  assert.equal(rehashedRoot.hasAttribute('data-nier-ascii-host'), false)
+  assert.equal(exactRoot.hasAttribute('data-nier-ascii-host'), true)
+
+  // 3. Losing the last eligible root detaches hostEl and clears host marker, then re-attaches later.
+  exactRoot.remove()
+  rehashedRoot.remove()
+  dialogRoot.remove()
+  centerCol.remove()
+  t.triggerMutation(shellRoot)
+  t.flushFrames()
+  assert.equal(exactRoot.hasAttribute('data-nier-ascii-host'), false)
+  assert.equal(portal.container.parentNode, null)
+
+  shellRoot.append(centerCol)
+  centerCol.append(rehashedRoot)
+  t.triggerMutation(shellRoot)
+  t.flushFrames()
+  assert.equal(portal.container.parentNode, rehashedRoot)
+  assert.equal(rehashedRoot.hasAttribute('data-nier-ascii-host'), true)
+
+  t.cleanupAll()
+  assert.equal(rehashedRoot.hasAttribute('data-nier-ascii-host'), false)
+
+  rehashedRoot.remove()
+  const wrapper = createMockNode('div', { className: 'wRap_box' })
+  const convRoot = createMockNode('div', { className: 'cOnv_root' })
+  const innerRoot = createMockNode('div', { className: 'iNn3r_root' })
+  innerRoot.append(seat)
+  convRoot.append(innerRoot)
+  wrapper.append(convRoot)
+  centerCol.append(wrapper)
+
+  // Without centerCol and sidebar, Tier 2 selects innerRoot (not outer shellRoot), matching :has()-free walk.
+  centerCol.className = 'pLaIn_col'
+  sidebar.remove()
+  res = resolveConversationRoot(t.document)
+  assert.equal(res.el, innerRoot)
+  assert.equal(res.tier, 2)
+  assert.equal(res.primary, true)
+
+  // Attribute-only data-composer-seat / data-sidebar-scrollport changes wake AsciiLayer.
+  const seat2 = createMockNode('div')
+  convRoot.append(seat2)
+  t.renderComponent(AsciiLayer)
+  const portal2 = t.renderComponent(AsciiLayer)
+  assert.equal(portal2.container.parentNode, innerRoot)
+  seat.removeAttribute('data-composer-seat')
+  t.triggerMutation(t.body, [{ type: 'attributes', target: seat, attributeName: 'data-composer-seat' }])
+  t.flushFrames()
+  assert.equal(portal2.container.parentNode, null)
+
+  seat2.setAttribute('data-composer-seat', '')
+  t.triggerMutation(t.body, [{ type: 'attributes', target: seat2, attributeName: 'data-composer-seat' }])
+  t.flushFrames()
+  assert.equal(portal2.container.parentNode, convRoot)
+
+  seat2.setAttribute('data-sidebar-scrollport', '')
+  t.triggerMutation(t.body, [{ type: 'attributes', target: seat2, attributeName: 'data-sidebar-scrollport' }])
+  t.flushFrames()
+  assert.equal(portal2.container.parentNode, null)
+  seat2.remove()
+  seat.setAttribute('data-composer-seat', '')
+  t.cleanupAll()
+
+  // 4. Genuine :has()-unsupported fallback with nested _root (bypasses _centerCol > _root).
+  centerCol.className = 'nEwH4s_centerCol'
+  shellRoot.append(sidebar)
+  const origQuery = t.document.querySelector
+  t.document.querySelector = sel => {
+    if (sel.includes(':has(')) throw new SyntaxError('unsupported :has')
+    return origQuery(sel)
+  }
+  res = resolveConversationRoot(t.document)
+  assert.equal(res.el, convRoot)
+  assert.equal(res.tier, 3)
+  assert.equal(res.primary, true)
+
+  // Without centerCol and sidebar, innerRoot wins without climbing to shellRoot.
+  centerCol.className = 'pLaIn_col'
+  sidebar.remove()
+  res = resolveConversationRoot(t.document)
+  assert.equal(res.el, innerRoot)
+  assert.equal(res.tier, 3)
+  assert.equal(res.primary, true)
+
+  // 5. CSS rules keep isolation strictly scoped and exact (0,2,1) grid specificity.
+  assert.equal(
+    FRAME_CSS.includes('.an3WzG_root,[data-nier-ascii-host]{isolation:isolate;}'),
+    true,
+  )
+  assert.match(FRAME_CSS, /body\.nier-theme :is\([^\n]*:where\(\[class\*="_frame"\]:has\(\[class\*="_centerCol"\]\)\)[^\n]*\[data-nier-ascii-host\]\)\{/)
+  assert.doesNotMatch(FRAME_CSS, /\[class\*="_centerCol"\] > \[class\*="_root"\]/)
+})
+
+test('sidebar pointer and rules use zero polling intervals and react to scroll/resize/fonts/ancestry/role-transfer/visibility', () => {
+  const t = mountFull()
+  const shell = createMockNode('div', { className: 'sHeLl' })
+  const sidebarParent = createMockNode('div', { className: 'sIdE_wrap' })
+  const sidebar = createMockNode('div', { attrs: { 'data-sidebar-scrollport': '' } })
+  const listContent = createMockNode('div', { className: 'sIdE_list' })
+  const row1 = createMockNode('div', {
+    attrs: { 'data-row-key': 'session:1', 'aria-selected': 'true' },
+    getBoundingClientRect: () => ({ top: 40, bottom: 62, left: 48, width: 120, height: 22 }),
+  })
+  const row2 = createMockNode('div', {
+    attrs: { 'data-row-key': 'session:2', 'aria-selected': 'false' },
+    getBoundingClientRect: () => ({ top: 70, bottom: 92, left: 48, width: 120, height: 22 }),
+  })
+  listContent.append(row1, row2)
+  sidebar.append(listContent)
+  sidebarParent.append(sidebar)
+  const convArea = createMockNode('div', { className: 'cOnv_area' })
+  shell.append(sidebarParent, convArea)
+  t.body.append(shell)
+
+  t.plugin.ConversationPointer()
+  t.plugin.ConversationRules()
+  const pointerEl = t.refNodes[0]
+  const rulesEl = t.refNodes[1]
+
+  assert.equal(t.getIntervalCalls(), 0)
+  assert.match(pointerEl.style.transform, /,43px,/)
+  assert.equal(rulesEl.style.height, '52px')
+
+  // ResizeObserver on inner listContent updates rules when rows rewrap inside a fixed scrollport.
+  row2.getBoundingClientRect = () => ({ top: 70, bottom: 112, left: 48, width: 120, height: 42 })
+  t.triggerResize(listContent)
+  t.flushFrames()
+  assert.equal(rulesEl.style.height, '72px')
+
+  // Sidebar MutationObserver moves pointer on selection change.
+  row1.setAttribute('aria-selected', 'false')
+  row2.setAttribute('aria-selected', 'true')
+  t.triggerMutation(sidebar, [{ type: 'attributes', target: row2, attributeName: 'aria-selected' }])
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,83px,/)
+
+  // Real scroll event updates pointer and rules.
+  row2.getBoundingClientRect = () => ({ top: 60, bottom: 102, left: 48, width: 120, height: 42 })
+  sidebar.scrollTop = 10
+  const scrollEvt = new Event('scroll', { bubbles: false })
+  Object.defineProperty(scrollEvt, 'target', { value: sidebar })
+  t.document.dispatchEvent(scrollEvt)
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,73px,/)
+
+  // Font loadingdone updates geometry.
+  row2.getBoundingClientRect = () => ({ top: 75, bottom: 117, left: 48, width: 120, height: 42 })
+  t.fonts.dispatchEvent(new Event('loadingdone'))
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,88px,/)
+
+  // Ancestor layout mutation (e.g. top banner inserted in shell, or ancestor class/style change
+  // translating sidebar without resizing) wakes sidebar, whereas unrelated convArea mutations do not.
+  row2.getBoundingClientRect = () => ({ top: 95, bottom: 137, left: 48, width: 120, height: 42 })
+  t.triggerMutation(convArea)
+  t.triggerMutation(convArea, [{ type: 'attributes', target: convArea, attributeName: 'class' }])
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,88px,/)
+  t.triggerMutation(shell)
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,108px,/)
+
+  row2.getBoundingClientRect = () => ({ top: 100, bottom: 142, left: 48, width: 120, height: 42 })
+  t.triggerMutation(sidebarParent, [{ type: 'attributes', target: sidebarParent, attributeName: 'style' }])
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,113px,/)
+
+  // visibilitychange skips while hidden and updates on return to visible.
+  row2.getBoundingClientRect = () => ({ top: 105, bottom: 147, left: 48, width: 120, height: 42 })
+  t.document.hidden = true
+  t.document.dispatchEvent(new Event('visibilitychange'))
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,113px,/)
+  t.document.hidden = false
+  t.document.dispatchEvent(new Event('visibilitychange'))
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,118px,/)
+
+  // In-place role transfer between two connected nodes rebinds observers to the new sidebar.
+  const altParent = createMockNode('div', { className: 'aLt_wrap' })
+  const nextSidebar = createMockNode('div')
+  const nextRow = createMockNode('div', {
+    attrs: { 'data-row-key': 'session:3', 'aria-selected': 'true' },
+    getBoundingClientRect: () => ({ top: 140, bottom: 162, left: 48, width: 120, height: 22 }),
+  })
+  nextSidebar.append(nextRow)
+  altParent.append(nextSidebar)
+  shell.append(altParent)
+
+  sidebar.removeAttribute('data-sidebar-scrollport')
+  nextSidebar.setAttribute('data-sidebar-scrollport', '')
+  t.triggerMutation(t.body, [
+    { type: 'attributes', target: sidebar, attributeName: 'data-sidebar-scrollport' },
+    { type: 'attributes', target: nextSidebar, attributeName: 'data-sidebar-scrollport' },
+  ])
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,143px,/)
+
+  // Subsequent mutation on the new sidebar continues driving pointer updates.
+  nextRow.getBoundingClientRect = () => ({ top: 160, bottom: 182, left: 48, width: 120, height: 22 })
+  t.triggerMutation(nextSidebar, [{ type: 'attributes', target: nextRow, attributeName: 'aria-selected' }])
+  t.flushFrames()
+  assert.match(pointerEl.style.transform, /,163px,/)
+
+  t.cleanupAll()
+})
+
+test('shared observer hubs avoid disconnect queue loss, support multi-mount/partial-unmount, and tear down cleanly', () => {
+  const t = mountFull()
+  const sidebar = createMockNode('div', { attrs: { 'data-sidebar-scrollport': '' } })
+  const row = createMockNode('div', {
+    attrs: { 'data-row-key': 'session:1', 'aria-selected': 'true' },
+    getBoundingClientRect: () => ({ top: 40, bottom: 62, left: 48, width: 120, height: 22 }),
+  })
+  sidebar.append(row)
+  const root = createMockNode('div', { className: 'x9K2mP_root' })
+  root.append(createMockNode('div', { attrs: { 'data-composer-seat': '' } }))
+  t.body.append(sidebar, root)
+
+  t.renderComponent(t.plugin.AsciiLayer)
+  const portal = t.renderComponent(t.plugin.AsciiLayer)
+  assert.equal(portal.container.parentNode, root)
+  t.plugin.ConversationPointer()
+  t.plugin.ConversationRules()
+  t.plugin.YorhaAscii({ images: [Array(30).fill('@'.repeat(60))] })
+
+  const bodyObs = Array.from(t.mutationObservers).find(o => o.target === t.body)
+  assert.ok(bodyObs)
+  assert.equal(bodyObs.disconnects, 0)
+
+  // Queue a body mutation BEFORE install() joins and leaves; verify queued records survive both observe() updates.
+  const exactRoot = createMockNode('div', { className: 'an3WzG_root' })
+  t.body.append(exactRoot)
+  t.queueMutation(t.body, [{ type: 'childList', target: t.body, addedNodes: [exactRoot], removedNodes: [] }])
+  const uninstall = t.plugin.install()
+  assert.equal(bodyObs.disconnects, 0)
+  assert.ok(t.mutationObservers.size <= 3, 'Expected <= 3 MutationObservers, got ' + t.mutationObservers.size)
+  assert.equal(t.resizeObservers.size, 1)
+  t.flushMutations()
+  t.flushFrames()
+  assert.equal(portal.container.parentNode, exactRoot)
+
+  exactRoot.remove()
+  t.queueMutation(t.body, [{ type: 'childList', target: t.body, addedNodes: [], removedNodes: [exactRoot] }])
+  uninstall()
+  assert.equal(bodyObs.disconnects, 0)
+  t.flushMutations()
+  t.flushFrames()
+  assert.equal(portal.container.parentNode, root)
+
+  // Unmount AsciiLayer independently; ConversationPointer & ConversationRules remain active and receive updates.
+  t.unmountComponent(t.plugin.AsciiLayer)
+  assert.equal(root.hasAttribute('data-nier-ascii-host'), false)
+  row.getBoundingClientRect = () => ({ top: 80, bottom: 102, left: 48, width: 120, height: 22 })
+  t.triggerMutation(sidebar, [{ type: 'attributes', target: row, attributeName: 'aria-selected' }])
+  t.flushFrames()
+  assert.match(t.refNodes[0].style.transform, /,83px,/)
+  assert.match(t.refNodes[1].style.transform, /,80px,/)
+
+  t.cleanupAll()
+  assert.equal(t.mutationObservers.size, 0)
+  assert.equal(t.resizeObservers.size, 0)
+
+  // Full second mount cycle works and reacts to sidebar mutations.
+  t.plugin.ConversationPointer()
+  assert.equal(t.mutationObservers.size, 2)
+  assert.equal(t.resizeObservers.size, 1)
+  row.getBoundingClientRect = () => ({ top: 110, bottom: 132, left: 48, width: 120, height: 22 })
+  t.triggerMutation(sidebar, [{ type: 'attributes', target: row, attributeName: 'aria-selected' }])
+  t.flushFrames()
+  assert.match(t.refNodes.at(-1).style.transform, /,113px,/)
+  t.cleanupAll()
+  assert.equal(t.mutationObservers.size, 0)
+  assert.equal(t.resizeObservers.size, 0)
+})

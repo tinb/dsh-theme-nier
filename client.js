@@ -556,9 +556,19 @@ window.__ModuleLoader__.load({
       + '</svg>',
     ) + '")';
 
-    // Compiled DSH 0.3.0-rc.2 class names are kept here for upgrade checks.
-    const CONVERSATION_ROOT = '.an3WzG_root';
-    const PAPER = '.mP3x-q_frame,.mP3x-q_centerCol,.mP3x-q_bottomRow,[class*="_centerCol"],[class*="_bottomRow"]';
+    // Compiled DSH 0.3.0-rc.2 class names are kept first, with structural
+    // CSS-module fallbacks in case a DSH rebuild regenerates hashes.
+    const CONVERSATION_ROOT_EXACT = '.an3WzG_root';
+    const CONVERSATION_ROOT_STRONG = [
+      CONVERSATION_ROOT_EXACT,
+      '[class*="_centerCol"] [class*="_root"]:has([data-composer-seat])',
+      '[class*="_root"]:has([data-composer-seat]):not(:has([data-sidebar-scrollport], [class*="_root"] [data-composer-seat]))',
+    ];
+    const CONVERSATION_ROOT_PROVISIONAL = '[class*="_centerCol"] > [class*="_root"]';
+    const CONVERSATION_ROOT_LAST_RESORT = '[class*="_centerCol"]';
+    const CONVERSATION_HOST_ATTR = 'data-nier-ascii-host';
+    const CONVERSATION_ROOT = CONVERSATION_ROOT_EXACT;
+    const PAPER = '.mP3x-q_frame,:where([class*="_frame"]:has([class*="_centerCol"])),.mP3x-q_centerCol,.mP3x-q_bottomRow,[class*="_centerCol"],[class*="_bottomRow"]';
     const SIDEBAR = '[data-sidebar-scrollport]';
     const SESSION_ROW = '[data-row-key^="session:"]';
     const SETTINGS_ACTION = '.nier-actions button,.nier-actions a.nier-star';
@@ -571,9 +581,10 @@ window.__ModuleLoader__.load({
       // surface, and its Windows-titlebar variants raise that to two-class
       // specificity. A single-class `background-image` therefore loses as soon
       // as the host's stylesheet happens to load last — which is what a restart
-      // can flip. Anchor the rule on `body.nier-theme` (0,2,1) and keep
-      // `!important` so the texture survives any injection order.
-      'body.nier-theme :is(' + PAPER + ',' + CONVERSATION_ROOT + '){',
+      // can flip. PAPER's `:has()` fallback is wrapped in `:where(...)` so
+      // `body.nier-theme :is(...)` keeps exact `(0,2,1)` specificity with
+      // `!important` and survives any injection order.
+      'body.nier-theme :is(' + PAPER + ',' + CONVERSATION_ROOT_EXACT + ',[' + CONVERSATION_HOST_ATTR + ']){',
       '  background-image:linear-gradient(to right,var(--nier-grid-line) 1px,transparent 0),',
       '  linear-gradient(to bottom,var(--nier-grid-line) 1px,transparent 0)!important;',
       '  background-size:.3rem .3rem!important;}',
@@ -581,7 +592,7 @@ window.__ModuleLoader__.load({
       // bottom of the conversation, which hid the single grid layer. Drop that
       // fade so the one existing grid runs unchanged to the bottom edge.
       'body.nier-theme [data-composer-seat]{background-image:none!important;}',
-      CONVERSATION_ROOT + '{isolation:isolate;}',
+      CONVERSATION_ROOT_EXACT + ',[' + CONVERSATION_HOST_ATTR + ']{isolation:isolate;}',
       '.nier-frame__vignette{position:absolute;inset:0;contain:strict;transform:translateZ(0);background:',
       '  radial-gradient(130% 130% at 50% 46%,transparent 56%,color-mix(in srgb,var(--dsw-alias-label-primary) 17%,transparent) 100%);}',
       '.nier-frame__boot{position:absolute;left:0;right:0;top:0;height:36%;opacity:0;',
@@ -734,6 +745,428 @@ window.__ModuleLoader__.load({
     function readNierOlive() {
       const value = window.getComputedStyle(document.body).getPropertyValue('--nier-olive').trim();
       return value || '#4e4b42';
+    }
+
+    function hasClassToken(element, token) {
+      return typeof element?.className === 'string' && element.className.indexOf(token) !== -1;
+    }
+
+    function safeQuery(root, selector) {
+      if (!root || typeof root.querySelector !== 'function') return null;
+      try {
+        return root.querySelector(selector);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeMatches(el, selector) {
+      if (!el || typeof el.matches !== 'function') return false;
+      try {
+        return el.matches(selector);
+      } catch {
+        return false;
+      }
+    }
+
+    function hasElementNode(list) {
+      if (!list) return false;
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i].nodeType === 1) return true;
+      }
+      return false;
+    }
+
+    function hasChildListElementMutation(mutations) {
+      if (!mutations) return true;
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i];
+        if (m.type === 'childList' && (hasElementNode(m.addedNodes) || hasElementNode(m.removedNodes))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /**
+     * Resolve the conversation container by strict priority tier even if DSH
+     * regenerates CSS-module hashes, preventing provisional containers (such as
+     * a dialog directly inside `_centerCol`) from shadowing the real root.
+     */
+    function resolveConversationRoot(doc = document) {
+      for (let i = 0; i < CONVERSATION_ROOT_STRONG.length; i += 1) {
+        const match = safeQuery(doc, CONVERSATION_ROOT_STRONG[i]);
+        if (match) return { el: match, tier: i, primary: true };
+      }
+      const centerCol = safeQuery(doc, CONVERSATION_ROOT_LAST_RESORT);
+      const seat = safeQuery(doc, '[data-composer-seat]');
+      if (seat) {
+        let cur = seat.parentElement;
+        let candidate = null;
+        const insideCenterCol = Boolean(centerCol && typeof centerCol.contains === 'function' && centerCol.contains(seat));
+        while (cur && cur !== doc.body && cur !== doc.documentElement) {
+          if (insideCenterCol && cur === centerCol) break;
+          if (safeMatches(cur, SIDEBAR) || safeQuery(cur, SIDEBAR)) break;
+          if (hasClassToken(cur, '_root')) {
+            if (insideCenterCol) {
+              candidate = cur;
+            } else if (!candidate) {
+              candidate = cur;
+            }
+          }
+          cur = cur.parentElement;
+        }
+        if (candidate) return { el: candidate, tier: 3, primary: true };
+      }
+      const provisional = safeQuery(doc, CONVERSATION_ROOT_PROVISIONAL);
+      if (provisional) return { el: provisional, tier: 4, primary: false };
+      return centerCol ? { el: centerCol, tier: 5, primary: false } : { el: null, tier: Infinity, primary: false };
+    }
+
+    // --- Shared ref-counted DOM & theme observer hubs ----------------------
+    const bodyThemeListeners = new Set();
+    let bodyThemeObserver = null;
+
+    function notifyBodyTheme() {
+      for (const fn of Array.from(bodyThemeListeners)) fn();
+    }
+
+    function subscribeBodyTheme(fn) {
+      if (typeof fn !== 'function') return () => {};
+      bodyThemeListeners.add(fn);
+      if (!bodyThemeObserver && document.body && typeof MutationObserver === 'function') {
+        bodyThemeObserver = new MutationObserver(notifyBodyTheme);
+        bodyThemeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['data-ds-dark-theme', 'style'],
+        });
+      }
+      return () => {
+        bodyThemeListeners.delete(fn);
+        if (bodyThemeListeners.size === 0 && bodyThemeObserver) {
+          bodyThemeObserver.disconnect();
+          bodyThemeObserver = null;
+        }
+      };
+    }
+
+    const SIDEBAR_ROLE_ATTR = 'data-sidebar-scrollport';
+    const COMPOSER_SEAT_ATTR = 'data-composer-seat';
+    const STRUCTURAL_BODY_ATTRS = [SIDEBAR_ROLE_ATTR, COMPOSER_SEAT_ATTR];
+    const ACTIVITY_ATTRS = [
+      'data-process-activity',
+      'data-chat-flow-kind',
+      'data-state',
+      'data-active',
+      'data-streaming',
+      'data-shimmer',
+    ];
+    const BODY_DOM_ATTRS = [...ACTIVITY_ATTRS, ...STRUCTURAL_BODY_ATTRS];
+    const bodyDomListeners = new Map();
+    let bodyDomObserver = null;
+    let bodyDomHasAttrs = null;
+
+    function notifyBodyDom(mutations) {
+      for (const fn of Array.from(bodyDomListeners.keys())) fn(mutations);
+    }
+
+    function syncBodyDomObserver() {
+      if (!document.body || typeof MutationObserver !== 'function') return;
+      if (bodyDomListeners.size === 0) {
+        if (bodyDomObserver) {
+          bodyDomObserver.disconnect();
+          bodyDomObserver = null;
+        }
+        bodyDomHasAttrs = null;
+        return;
+      }
+      let needAttrs = false;
+      for (const opts of bodyDomListeners.values()) {
+        if (opts.attributes) {
+          needAttrs = true;
+          break;
+        }
+      }
+      if (bodyDomObserver && needAttrs === bodyDomHasAttrs) return;
+      if (!bodyDomObserver) {
+        bodyDomObserver = new MutationObserver(notifyBodyDom);
+      }
+      // Update registration via observe() without disconnecting so queued records are preserved.
+      bodyDomHasAttrs = needAttrs;
+      bodyDomObserver.observe(document.body, needAttrs
+        ? { childList: true, subtree: true, attributes: true, attributeFilter: BODY_DOM_ATTRS }
+        : { childList: true, subtree: true, attributes: true, attributeFilter: STRUCTURAL_BODY_ATTRS });
+    }
+
+    function subscribeBodyDom(fn, { attributes = false } = {}) {
+      if (typeof fn !== 'function') return () => {};
+      bodyDomListeners.set(fn, { attributes: Boolean(attributes) });
+      syncBodyDomObserver();
+      return () => {
+        bodyDomListeners.delete(fn);
+        syncBodyDomObserver();
+      };
+    }
+
+    const SIDEBAR_ATTRS = [
+      'aria-selected',
+      'data-row-key',
+      'aria-expanded',
+      'class',
+      'style',
+      'hidden',
+      'data-state',
+    ];
+    const SIDEBAR_ANCESTOR_ATTRS = ['class', 'style', 'hidden', 'data-state'];
+    const sidebarListeners = new Set();
+    let currentSidebar = null;
+    let currentSidebarParent = null;
+    let currentSidebarContent = null;
+    let currentSidebarAncestors = [];
+    let sidebarObserved = false;
+    let sidebarActive = false;
+    let sidebarObserver = null;
+    let sidebarResizeObserver = null;
+    let unsubSidebarBodyDom = null;
+
+    function notifySidebar(event) {
+      for (const fn of Array.from(sidebarListeners)) fn(event);
+    }
+
+    function isSidebarRoleMutation(mutations) {
+      if (!mutations) return false;
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i];
+        if (m.type === 'attributes' && m.attributeName === SIDEBAR_ROLE_ATTR) return true;
+      }
+      return false;
+    }
+
+    function isStructuralRoleMutation(mutations) {
+      if (!mutations) return false;
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i];
+        if (m.type === 'attributes'
+          && (m.attributeName === SIDEBAR_ROLE_ATTR || m.attributeName === COMPOSER_SEAT_ATTR)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function affectsSidebarAncestry(mutations, sp) {
+      if (!mutations || !sp) return false;
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i];
+        if (m.type !== 'childList' || !m.target) continue;
+        if (!hasElementNode(m.addedNodes) && !hasElementNode(m.removedNodes)) continue;
+        const t = m.target;
+        if (t !== sp && typeof t.contains === 'function' && t.contains(sp)) return true;
+      }
+      return false;
+    }
+
+    function collectSidebarAncestors(sp) {
+      const ancestors = [];
+      let cur = sp ? sp.parentElement : null;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        ancestors.push(cur);
+        cur = cur.parentElement;
+      }
+      return ancestors;
+    }
+
+    function sameNodeList(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i += 1) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+
+    function syncSidebar() {
+      const next = safeQuery(document, SIDEBAR);
+      const nextParent = next && next.parentElement
+        && next.parentElement !== document.body && next.parentElement !== document.documentElement
+        ? next.parentElement
+        : null;
+      const nextContent = next ? (next.firstElementChild || null) : null;
+      const nextAncestors = collectSidebarAncestors(next);
+      const sameAncestors = sameNodeList(nextAncestors, currentSidebarAncestors);
+      if (next === currentSidebar && nextParent === currentSidebarParent
+        && nextContent === currentSidebarContent && sameAncestors && (!next || sidebarObserved)) {
+        return { changed: false, rebound: false };
+      }
+      const changed = next !== currentSidebar;
+      const needMutationRebind = changed || !sidebarObserved || !sameAncestors;
+      currentSidebar = next || null;
+      currentSidebarParent = nextParent;
+      currentSidebarContent = nextContent;
+      currentSidebarAncestors = nextAncestors;
+      if (needMutationRebind && sidebarObserver) {
+        sidebarObserver.disconnect();
+        sidebarObserved = false;
+        if (currentSidebar) {
+          sidebarObserver.observe(currentSidebar, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: SIDEBAR_ATTRS,
+          });
+          for (let i = 0; i < currentSidebarAncestors.length; i += 1) {
+            sidebarObserver.observe(currentSidebarAncestors[i], {
+              attributes: true,
+              attributeFilter: SIDEBAR_ANCESTOR_ATTRS,
+            });
+          }
+          sidebarObserved = true;
+        }
+      }
+      if (sidebarResizeObserver) {
+        sidebarResizeObserver.disconnect();
+        if (currentSidebar) {
+          sidebarResizeObserver.observe(currentSidebar);
+          if (currentSidebarParent) sidebarResizeObserver.observe(currentSidebarParent);
+          if (currentSidebarContent) sidebarResizeObserver.observe(currentSidebarContent);
+        }
+      }
+      return { changed, rebound: true };
+    }
+
+    function getSidebar() {
+      const stale = !currentSidebar || !currentSidebar.isConnected
+        || (typeof currentSidebar.hasAttribute === 'function' && !currentSidebar.hasAttribute(SIDEBAR_ROLE_ATTR));
+      if (stale) {
+        if (sidebarListeners.size > 0) {
+          if (syncSidebar().changed) notifySidebar({ type: 'sidebar-change', sidebar: currentSidebar });
+          return currentSidebar;
+        }
+        currentSidebar = safeQuery(document, SIDEBAR);
+      }
+      return currentSidebar;
+    }
+
+    const onSidebarScroll = (event) => {
+      const t = event.target;
+      const sp = currentSidebar;
+      if (sp && t !== document && t !== sp
+        && !(t && typeof t.contains === 'function' && t.contains(sp))) {
+        return;
+      }
+      notifySidebar({ type: 'scroll', sidebar: sp });
+    };
+
+    const onSidebarResize = () => {
+      notifySidebar({ type: 'resize', sidebar: currentSidebar });
+    };
+
+    const onSidebarVisibility = () => {
+      if (document.hidden) return;
+      if (syncSidebar().changed) {
+        notifySidebar({ type: 'sidebar-change', sidebar: currentSidebar });
+      } else {
+        notifySidebar({ type: 'visibility', sidebar: currentSidebar });
+      }
+    };
+
+    const onSidebarTransitionEnd = (event) => {
+      const sp = currentSidebar;
+      const t = event.target;
+      if (!sp || !t) return;
+      if (t === sp
+        || (typeof sp.contains === 'function' && sp.contains(t))
+        || (typeof t.contains === 'function' && t.contains(sp))) {
+        notifySidebar({ type: 'transition', sidebar: sp });
+      }
+    };
+
+    const onSidebarFontLoad = () => {
+      if (currentSidebar) notifySidebar({ type: 'layout', sidebar: currentSidebar });
+    };
+
+    function startSidebarHub() {
+      if (sidebarActive) return;
+      sidebarActive = true;
+      if (typeof MutationObserver === 'function') {
+        sidebarObserver = new MutationObserver(() => {
+          if (currentSidebar && (currentSidebar.firstElementChild || null) !== currentSidebarContent) {
+            syncSidebar();
+          }
+          notifySidebar({ type: 'mutation', sidebar: currentSidebar });
+        });
+      }
+      if (typeof ResizeObserver === 'function') {
+        sidebarResizeObserver = new ResizeObserver(() => {
+          notifySidebar({ type: 'resize', sidebar: currentSidebar });
+        });
+      }
+      // Subscribe to bodyDomHub first so sidebarObserver binds last when present.
+      unsubSidebarBodyDom = subscribeBodyDom((mutations) => {
+        if (!mutations) {
+          if (syncSidebar().changed) {
+            notifySidebar({ type: 'sidebar-change', sidebar: currentSidebar });
+          } else {
+            notifySidebar({ type: 'mutation', sidebar: currentSidebar });
+          }
+          return;
+        }
+        if (!hasChildListElementMutation(mutations) && !isSidebarRoleMutation(mutations)) return;
+        const { changed, rebound } = syncSidebar();
+        if (changed) {
+          notifySidebar({ type: 'sidebar-change', sidebar: currentSidebar });
+        } else if (rebound || affectsSidebarAncestry(mutations, currentSidebar)) {
+          notifySidebar({ type: 'layout', sidebar: currentSidebar });
+        }
+      });
+      syncSidebar();
+      document.addEventListener('scroll', onSidebarScroll, { capture: true, passive: true });
+      window.addEventListener('resize', onSidebarResize);
+      document.addEventListener('visibilitychange', onSidebarVisibility);
+      document.addEventListener('transitionend', onSidebarTransitionEnd, true);
+      document.addEventListener('animationend', onSidebarTransitionEnd, true);
+      if (typeof document.fonts?.addEventListener === 'function') {
+        document.fonts.addEventListener('loadingdone', onSidebarFontLoad);
+      }
+    }
+
+    function stopSidebarHub() {
+      if (!sidebarActive) return;
+      sidebarActive = false;
+      document.removeEventListener('scroll', onSidebarScroll, { capture: true, passive: true });
+      window.removeEventListener('resize', onSidebarResize);
+      document.removeEventListener('visibilitychange', onSidebarVisibility);
+      document.removeEventListener('transitionend', onSidebarTransitionEnd, true);
+      document.removeEventListener('animationend', onSidebarTransitionEnd, true);
+      if (typeof document.fonts?.removeEventListener === 'function') {
+        document.fonts.removeEventListener('loadingdone', onSidebarFontLoad);
+      }
+      if (sidebarObserver) {
+        sidebarObserver.disconnect();
+        sidebarObserver = null;
+      }
+      if (sidebarResizeObserver) {
+        sidebarResizeObserver.disconnect();
+        sidebarResizeObserver = null;
+      }
+      if (unsubSidebarBodyDom) {
+        unsubSidebarBodyDom();
+        unsubSidebarBodyDom = null;
+      }
+      currentSidebar = null;
+      currentSidebarParent = null;
+      currentSidebarContent = null;
+      currentSidebarAncestors = [];
+      sidebarObserved = false;
+    }
+
+    function subscribeSidebar(fn) {
+      if (typeof fn !== 'function') return () => {};
+      sidebarListeners.add(fn);
+      if (sidebarListeners.size === 1) startSidebarHub();
+      return () => {
+        sidebarListeners.delete(fn);
+        if (sidebarListeners.size === 0) stopSidebarHub();
+      };
     }
 
     // Only the converted grid is persisted. The source bitmap never leaves this tab.
@@ -1796,7 +2229,7 @@ window.__ModuleLoader__.load({
         };
         window.addEventListener('resize', onResize);
         document.addEventListener('visibilitychange', onVisibilityChange);
-        const observer = new MutationObserver(() => {
+        const unsubscribeTheme = subscribeBodyTheme(() => {
           const next = readNierOlive();
           if (next === ink) return;
           ink = next;
@@ -1807,7 +2240,6 @@ window.__ModuleLoader__.load({
             restampSettled();
           }
         });
-        observer.observe(document.body, { attributes: true, attributeFilter: ['style', 'data-ds-dark-theme'] });
         return () => {
           disposed = true;
           if (raf) window.cancelAnimationFrame(raf);
@@ -1816,7 +2248,7 @@ window.__ModuleLoader__.load({
           window.removeEventListener('resize', onResize);
           document.removeEventListener('visibilitychange', onVisibilityChange);
           motion?.removeEventListener('change', syncMotion);
-          observer.disconnect();
+          unsubscribeTheme();
           atlasCanvas.width = 0;
           atlasCanvas.height = 0;
           releaseSettledCanvas();
@@ -1848,7 +2280,6 @@ window.__ModuleLoader__.load({
           : null);
         const selectedRow = () => document.querySelector(SIDEBAR + ' ' + SESSION_ROW + '[aria-selected="true"]');
         let target = null;
-        let cachedSp = null;
         let hovering = false;
         let raf = 0;
         let lastX = null;
@@ -1894,7 +2325,6 @@ window.__ModuleLoader__.load({
         const onOver = (event) => {
           const row = rowOf(event.target);
           const sp = sidebarOf(event.target);
-          if (sp) cachedSp = sp;
           const inSidebar = !!sp && !!row;
           const hoverChanged = inSidebar !== hovering;
           if (inSidebar) target = row;
@@ -1904,64 +2334,34 @@ window.__ModuleLoader__.load({
         const onOut = (event) => {
           const fromSidebar = !!sidebarOf(event.target);
           const toSp = sidebarOf(event.relatedTarget);
-          if (toSp) cachedSp = toSp;
           const toSidebar = !!toSp && !!rowOf(event.relatedTarget);
           if (!hovering && !fromSidebar && !toSidebar) return;
           if (!rowOf(event.relatedTarget)) target = selectedRow();
           hovering = toSidebar;
           snap();
         };
-        const onScroll = (event) => {
-          const t = event.target;
-          if (!cachedSp || !cachedSp.isConnected) {
-            cachedSp = document.querySelector(SIDEBAR);
-          }
-          if (cachedSp && t !== document && t !== cachedSp
-            && !(t && typeof t.contains === 'function' && t.contains(cachedSp))) {
-            return;
-          }
-          scheduleSnap();
-        };
         const onClick = (event) => {
           const sp = sidebarOf(event.target);
           if (!sp) return;
-          cachedSp = sp;
           target = rowOf(event.target) || null;
           scheduleSnap();
         };
-        const onResize = () => scheduleSnap();
         document.addEventListener('pointerover', onOver);
         document.addEventListener('pointerout', onOut);
-        document.addEventListener('scroll', onScroll, { capture: true, passive: true });
         document.addEventListener('click', onClick, { capture: true, passive: true });
-        window.addEventListener('resize', onResize);
-        const selectionObserver = new MutationObserver(scheduleSnap);
-        const bindSelection = () => {
-          selectionObserver.disconnect();
-          const sidebar = document.querySelector(SIDEBAR);
-          if (sidebar) selectionObserver.observe(sidebar, {
-            subtree: true, childList: true, attributeFilter: ['aria-selected', 'data-row-key'],
-          });
-          return sidebar;
-        };
-        let observedSidebar = bindSelection();
-        const timer = window.setInterval(() => {
-          if (document.hidden) return;
-          if (!observedSidebar?.isConnected) {
-            observedSidebar = bindSelection();
+        const unsubscribeSidebar = subscribeSidebar((event) => {
+          if (event.type === 'sidebar-change') {
             hovering = false;
+            target = null;
           }
-          snap();
-        }, 1200);
+          scheduleSnap();
+        });
         snap();
         return () => {
           document.removeEventListener('pointerover', onOver);
           document.removeEventListener('pointerout', onOut);
-          document.removeEventListener('scroll', onScroll, { capture: true, passive: true });
           document.removeEventListener('click', onClick, { capture: true, passive: true });
-          window.removeEventListener('resize', onResize);
-          window.clearInterval(timer);
-          selectionObserver.disconnect();
+          unsubscribeSidebar();
           if (raf) window.cancelAnimationFrame(raf);
         };
       }, []);
@@ -1994,9 +2394,6 @@ window.__ModuleLoader__.load({
         let pendingFromScroll = false;
         let raf = 0;
         let clearInstantRaf = 0;
-        let boundScrollport = null;
-        let domObserver = null;
-        let resizeObserver = null;
 
         const clearInstantSoon = () => {
           if (clearInstantRaf) window.cancelAnimationFrame(clearInstantRaf);
@@ -2006,36 +2403,8 @@ window.__ModuleLoader__.load({
           });
         };
 
-        const bindObservers = (sp) => {
-          if (boundScrollport && !boundScrollport.isConnected) {
-            if (domObserver) domObserver.disconnect();
-            if (resizeObserver) resizeObserver.disconnect();
-            boundScrollport = null;
-            if (domObserver) domObserver.observe(document.body, { childList: true, subtree: true });
-          }
-          if (sp && sp !== boundScrollport) {
-            boundScrollport = sp;
-            if (domObserver) {
-              domObserver.disconnect();
-              domObserver.observe(sp, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ['aria-expanded', 'class', 'style', 'hidden', 'data-state'],
-              });
-            }
-            if (resizeObserver) {
-              resizeObserver.disconnect();
-              resizeObserver.observe(sp);
-            }
-          }
-        };
-
         const snapRules = (fromScroll = false) => {
-          const sp = (boundScrollport && boundScrollport.isConnected)
-            ? boundScrollport
-            : document.querySelector(SIDEBAR);
-          bindObservers(sp);
+          const sp = getSidebar();
 
           const nodeList = sp ? sp.querySelectorAll(SESSION_ROW) : [];
           let top = Infinity;
@@ -2161,41 +2530,14 @@ window.__ModuleLoader__.load({
           });
         };
 
-        const onScroll = (event) => {
-          const t = event.target;
-          if (boundScrollport && t !== document && t !== boundScrollport
-            && !(t && typeof t.contains === 'function' && t.contains(boundScrollport))) {
-            return;
-          }
-          scheduleSnap(true);
-        };
-        const onResize = () => scheduleSnap(false);
-
-        domObserver = new MutationObserver(() => scheduleSnap(false));
-        const initialSp = document.querySelector(SIDEBAR);
-        if (typeof ResizeObserver === 'function') {
-          resizeObserver = new ResizeObserver(() => scheduleSnap(false));
-        }
-        if (initialSp) {
-          bindObservers(initialSp);
-        } else {
-          domObserver.observe(document.body, { childList: true, subtree: true });
-        }
-
-        document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-        window.addEventListener('resize', onResize);
-        const timer = window.setInterval(() => {
-          if (!document.hidden) snapRules(false);
-        }, 1500);
+        const unsubscribeSidebar = subscribeSidebar((event) => {
+          scheduleSnap(event.type === 'scroll');
+        });
         snapRules(false);
         return () => {
-          document.removeEventListener('scroll', onScroll, { capture: true, passive: true });
-          window.removeEventListener('resize', onResize);
-          window.clearInterval(timer);
+          unsubscribeSidebar();
           if (raf) window.cancelAnimationFrame(raf);
           if (clearInstantRaf) window.cancelAnimationFrame(clearInstantRaf);
-          if (domObserver) domObserver.disconnect();
-          if (resizeObserver) resizeObserver.disconnect();
         };
       }, []);
       return h('div', { className: 'nier-rules', 'aria-hidden': 'true', ref: rulesRef });
@@ -2205,7 +2547,7 @@ window.__ModuleLoader__.load({
      * Mounts the flower or character-art canvas inside the conversation root's stacking
      * context, in a layer below its children: base colour -> grid -> ascii ->
      * everything else. A single plain-DOM host element is reused and re-attached
-     * across `.an3WzG_root` remounts so switching sessions does not remount
+     * across conversation root remounts so switching sessions does not remount
      * `YorhaAscii` or replay its animation.
      */
     function AsciiLayer() {
@@ -2215,24 +2557,60 @@ window.__ModuleLoader__.load({
         hostEl.className = 'nier-ascii-layer';
         let mounted = false;
         let syncRaf = 0;
-        const sync = () => {
-          const root = document.querySelector(CONVERSATION_ROOT);
-          if (!root) return;
-          if (hostEl.parentNode !== root) {
-            for (const extra of root.querySelectorAll(':scope > .nier-ascii-layer')) {
-              if (extra !== hostEl) extra.remove();
-            }
-            root.insertBefore(hostEl, root.firstChild);
+        let attachedRoot = null;
+        let attachedTier = Infinity;
+        const clearHostAttr = (el) => {
+          if (el && typeof el.removeAttribute === 'function') {
+            el.removeAttribute(CONVERSATION_HOST_ATTR);
           }
+        };
+        const markHostAttr = (el) => {
+          if (el && typeof el.setAttribute === 'function') {
+            el.setAttribute(CONVERSATION_HOST_ATTR, '');
+          }
+        };
+        const sync = () => {
+          const { el: root, tier } = resolveConversationRoot();
+          if (!root) {
+            if (attachedRoot) {
+              clearHostAttr(attachedRoot);
+              attachedRoot = null;
+              attachedTier = Infinity;
+            }
+            if (hostEl.parentNode) hostEl.parentNode.removeChild(hostEl);
+            return;
+          }
+          if (attachedRoot && attachedRoot !== root) {
+            clearHostAttr(attachedRoot);
+          }
+          if (hostEl.parentNode !== root) {
+            const children = Array.from(root.children || []);
+            for (let i = children.length - 1; i >= 0; i -= 1) {
+              const child = children[i];
+              if (child !== hostEl && (child.classList?.contains?.('nier-ascii-layer') || hasClassToken(child, 'nier-ascii-layer'))) {
+                if (typeof child.remove === 'function') child.remove();
+                else if (child.parentNode) child.parentNode.removeChild(child);
+              }
+            }
+            root.insertBefore(hostEl, root.firstChild || null);
+          }
+          markHostAttr(root);
+          attachedRoot = root;
+          attachedTier = tier;
           if (!mounted) {
             mounted = true;
             setHost((old) => (old === hostEl ? old : hostEl));
           }
         };
-        const onMutate = () => {
-          const parent = hostEl.parentNode;
-          if (mounted && hostEl.isConnected && parent?.matches(CONVERSATION_ROOT)) {
-            return;
+        const onMutate = (mutations) => {
+          const roleChanged = isStructuralRoleMutation(mutations);
+          if (mutations && !hasChildListElementMutation(mutations) && !roleChanged) return;
+          if (!roleChanged && mounted && hostEl.isConnected && attachedRoot && hostEl.parentNode === attachedRoot) {
+            if (attachedTier === 0 && safeMatches(attachedRoot, CONVERSATION_ROOT_EXACT)) return;
+            if (attachedTier === 1 && !safeQuery(document, CONVERSATION_ROOT_EXACT)
+              && safeMatches(attachedRoot, CONVERSATION_ROOT_STRONG[1])) {
+              return;
+            }
           }
           if (syncRaf) return;
           syncRaf = window.requestAnimationFrame(() => {
@@ -2241,11 +2619,13 @@ window.__ModuleLoader__.load({
           });
         };
         sync();
-        const observer = new MutationObserver(onMutate);
-        observer.observe(document.body, { childList: true, subtree: true });
+        const unsubscribe = subscribeBodyDom(onMutate);
         return () => {
-          observer.disconnect();
+          unsubscribe();
           if (syncRaf) window.cancelAnimationFrame(syncRaf);
+          clearHostAttr(attachedRoot);
+          attachedRoot = null;
+          attachedTier = Infinity;
           if (hostEl.parentNode) hostEl.parentNode.removeChild(hostEl);
         };
       }, []);
@@ -2669,10 +3049,6 @@ window.__ModuleLoader__.load({
     }
     `
 
-    function hasClassToken(element, token) {
-      return typeof element.className === 'string' && element.className.indexOf(token) !== -1
-    }
-
     /** Find the flex row that owns the icon and label without depending on a hash. */
     function findContent(root) {
       const direct = root.querySelector('[class*="' + CONTENT_CLASS + '"]')
@@ -2851,19 +3227,17 @@ window.__ModuleLoader__.load({
         else rafId = window.setTimeout(run, 16)
       }
 
-      function hasElementNode(list) {
-        for (let i = 0; i < list.length; i += 1) {
-          if (list[i].nodeType === 1) return true
-        }
-        return false
-      }
-
       function onMutations(mutations) {
         if (disposed) return
+        if (!mutations) {
+          schedule()
+          return
+        }
         const hasRecords = records.size > 0 || !!document.querySelector(HOST_SELECTOR)
         for (let i = 0; i < mutations.length; i += 1) {
           const m = mutations[i]
           if (m.type === 'attributes') {
+            if (m.attributeName === SIDEBAR_ROLE_ATTR || m.attributeName === COMPOSER_SEAT_ATTR) continue
             if (hasRecords || m.attributeName === 'data-state' || m.attributeName === 'data-chat-flow-kind') {
               schedule()
               return
@@ -2877,25 +3251,18 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const observer = new MutationObserver(onMutations)
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['data-process-activity', 'data-chat-flow-kind', 'data-state', 'data-active', 'data-streaming', 'data-shimmer'],
-      })
-      const themeObserver = new MutationObserver(() => {
+      const unsubscribeDom = subscribeBodyDom(onMutations, { attributes: true })
+      const unsubscribeTheme = subscribeBodyTheme(() => {
         colorDirty = true
         schedule()
       })
-      themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'style'] })
       sweep()
       schedule()
 
       return () => {
         disposed = true
-        observer.disconnect()
-        themeObserver.disconnect()
+        unsubscribeDom()
+        unsubscribeTheme()
         if (rafId) {
           if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId)
           else window.clearTimeout(rafId)
