@@ -65,11 +65,11 @@ dsh plugin --profile desktop add dsh-theme-nier
 如需固定版本，在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址，或运行后面的终端命令。
 
 ```text
-github:tinb/dsh-theme-nier#92cdf25137a137245f71d5c580dcf7815baa64c5
+github:tinb/dsh-theme-nier#07af90e868e1efe0843a1bd157b0eb91b996f466
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier#92cdf25137a137245f71d5c580dcf7815baa64c5
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#07af90e868e1efe0843a1bd157b0eb91b996f466
 ```
 
 ### 启用主题
