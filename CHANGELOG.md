@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 1.1.11
+
+- 在「设置 → NieR → 装饰位置」中选择四角或自定义水平、垂直位置，默认仍为右上角。字符雨保留整列雨幕。[#1](https://github.com/tinb/dsh-theme-nier/issues/1)
+- 调节时仅显示滑条，填充跟随滑块，字符画直接显示完整图像。统一使用暗橙色强调色。
+- Choose any corner or use horizontal and vertical sliders under Settings → NieR → Position. The default remains top right, and rain still spans the full height.
+- During adjustment, only the sliders remain visible over the conversation. Their fills follow the thumbs, and ASCII art appears fully formed. Orange accents now use a darker shade.
+
 ## 1.1.10
 
 - 为对话根容器与主题纸面规则增加结构化 CSS Module 回退与分层解析，避免 DSH 升级重生成哈希类名后右上角白花与字符雨失效。

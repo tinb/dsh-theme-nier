@@ -15,11 +15,13 @@ Bring the visual style of NieR:Automata to DeepSeek Harness.
 | :---: | :---: |
 | [![Light theme with a rotating ASCII flower](docs/screenshot-light.png)](docs/screenshot-light.png) | [![Dark theme with a rotating ASCII flower](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
-## Customize the upper-right corner
+## Customize the decoration
 
 A five-petaled white ASCII flower appears in the upper-right corner by default.
 
 Open **Settings → NieR** to switch between **Spinning flower** and **ASCII rain**.
+
+Under **Settings → NieR → Position**, choose a corner or select **Custom**. The sliders run from left to right and top to bottom (0–100%). The flower and ASCII art share the saved position. Rain still spans the full height.
 
 1. Select **Add images** and choose one or more PNG, JPEG or WebP files, up to 5 MB each. High contrast or a transparent background usually gives the clearest result.
 2. The theme converts each image locally into a 60-column, 30-row character grid and enables ASCII rain. Adding more images extends the list. Duplicate grids are skipped.
@@ -88,7 +90,7 @@ Restart DSH to clear the startup styles.
 
 The theme uses the DSH theme API for colors. The grid, ASCII art and activity indicator also depend on the host interface structure. DSH updates may affect these decorations. When [reporting an issue](https://github.com/tinb/dsh-theme-nier/issues), include the DSH version, operating system, steps to reproduce and a redacted screenshot.
 
-The theme reads interface state markers and renders locally. It makes no network requests of its own and uploads neither images nor conversations. Only the converted character grids and preferences are saved in local storage. The original files are not stored. Check the upper-right corner before sharing screenshots, as details may still be recognizable.
+The theme reads interface state markers and renders locally. It makes no network requests of its own and uploads neither images nor conversations. Only the converted character grids and preferences are saved in local storage. The original files are not stored. Check the decoration area before sharing screenshots, as details may still be recognizable.
 
 ## Development
 

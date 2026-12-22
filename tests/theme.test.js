@@ -39,7 +39,7 @@ function mount(clock = performance) {
   }
   // Expose private components only inside this test context.
   vm.runInNewContext(source.replace('name: SOURCE,', 'name: SOURCE, ConversationPointer, YorhaAscii, FRAME_CSS, toAscii, readArt, drawCubes, sliceTurn, workSpin, activityTimeline, cubeMotion, createActivityIndicator, createPicker, ArtPreview, Flower, createFlowerRenderer,'), {
-    window, document, MutationObserver, performance: clock,
+    window, document, Event, MutationObserver, performance: clock,
   })
   assert.equal(registered.id, name)
   const plugin = registered.factory(() => react)
@@ -300,10 +300,10 @@ test('rain waits the configured interval after settling and cancels on unload', 
 
 test('NieR settings follow all eight Desktop locales and fall back to English', () => {
   for (const [lang, heading] of Object.entries({
-    'zh-CN': '右上角装饰', 'en-US': 'Upper-right decoration', 'ja-JP': '右上の装飾',
-    'es-ES': 'Decoración superior derecha', 'fr-FR': 'Décoration en haut à droite',
-    'de-DE': 'Dekoration oben rechts', 'ru-RU': 'Украшение в правом верхнем углу',
-    'pt-BR': 'Decoração no canto superior direito', 'und': 'Upper-right decoration',
+    'zh-CN': '装饰', 'en-US': 'Decoration', 'ja-JP': '装飾',
+    'es-ES': 'Decoración', 'fr-FR': 'Décoration',
+    'de-DE': 'Dekoration', 'ru-RU': 'Украшение',
+    'pt-BR': 'Decoração', 'und': 'Decoration',
   })) {
     const { slots, document } = mount()
     document.documentElement.lang = lang
@@ -1296,4 +1296,99 @@ test('shared observer hubs avoid disconnect queue loss, support multi-mount/part
   t.cleanupAll()
   assert.equal(t.mutationObservers.size, 0)
   assert.equal(t.resizeObservers.size, 0)
+})
+
+test('decoration presets and custom coordinates persist independently', () => {
+  const { slots, plugin, window } = mount()
+  window.navigator = { language: 'en' }
+  let stored = '{"position":"invalid","x":-5,"y":105}'
+  window.localStorage = { getItem: () => stored, setItem: (_, value) => { stored = value } }
+  const controls = () => slots.get('settings.section').render().children.find(c => c?.tag === 'section').children
+  const presets = controls()[1].children
+  assert.equal(presets.length, 5)
+  assert.equal(presets[1].props['aria-pressed'], true)
+  presets[4].props.onClick()
+  const [, , horizontal, vertical] = controls()
+  assert.equal(horizontal.children[1].props.value, 0)
+  assert.equal(vertical.children[1].props.value, 100)
+  horizontal.children[1].props.onChange({ currentTarget: { valueAsNumber: 32.5 } })
+  vertical.children[1].props.onChange({ currentTarget: { valueAsNumber: 75 } })
+  presets[2].props.onClick()
+  assert.equal(plugin.readArt().position, 'bottom-left')
+  presets[4].props.onClick()
+  assert.equal(plugin.readArt().x, 32.5)
+  assert.equal(plugin.readArt().y, 75)
+})
+
+test('rain keeps its full height and moves the landed art on resize', () => {
+  function render(position, y) {
+    const t = mount()
+    t.motion.matches = true
+    t.window.setTimeout = fn => { fn(); return 0 }
+    const draws = []
+    t.el.getContext().drawImage = (...args) => draws.push(args[6])
+    const grid = ['@' + ' '.repeat(59), ...Array(29).fill(' '.repeat(60))]
+    const layer = t.plugin.YorhaAscii({ images: [grid], position, x: 25, y })
+    const before = draws.at(-1)
+    assert.equal(t.el.style.height, '800px')
+    t.document.documentElement.clientHeight = 1000
+    t.window.dispatchEvent(new Event('resize'))
+    assert.equal(t.el.style.height, '1000px')
+    t.cleanup()
+    return { before, after: draws.at(-1), left: layer.props.style.left }
+  }
+  const top = render('top-right')
+  const bottom = render('bottom-left')
+  const middle = render('custom', 50)
+  assert.notEqual(top.left, bottom.left)
+  assert.equal(bottom.before - top.before, 430)
+  assert.equal(bottom.after - bottom.before, 200)
+  assert.equal(middle.before - top.before, 215)
+  assert.equal(middle.after - middle.before, 100)
+})
+
+test('position sliders share button rules and hold a complete still until release', () => {
+  const t = mount()
+  t.document.documentElement.lang = 'en'
+  t.window.localStorage = { getItem: () => '{"position":"custom"}' }
+  const settings = t.slots.get('settings.section').render()
+  const slider = settings.children.find(c => c?.tag === 'section').children[2].children[1]
+  assert.ok(t.plugin.FRAME_CSS.split('}').some(rule => rule.includes('.nier-position .nier-time') &&
+    rule.includes('.nier-actions button') && rule.includes('translateY(-8px)')))
+  let refresh, draws = 0
+  t.el.getContext().drawImage = () => draws++
+  t.window.setTimeout = (fn, delay) => { refresh = { fn, delay }; return 1 }
+  t.window.clearTimeout = () => { refresh = null }
+  t.plugin.YorhaAscii({ images: [Array(30).fill('@'.repeat(60))], interval: 2 })
+  assert.equal(t.frames.size, 1)
+  draws = 0
+  slider.props.onPointerDown()
+  assert.equal(draws, 1800)
+  assert.equal(t.frames.size, 0)
+  assert.ok(!refresh)
+  t.window.dispatchEvent(new Event('pointerup'))
+  assert.equal(t.frames.size, 0)
+  assert.equal(refresh.delay, 2000)
+  refresh.fn()
+  assert.equal(t.frames.size, 1)
+  t.cleanup()
+})
+
+test('slider fill follows the center of the thumb across its travel', () => {
+  const t = mount()
+  t.document.documentElement.lang = 'en'
+  for (const [x, offset] of [[0, '5.00'], [50, '0.00'], [100, '-5.00']]) {
+    t.window.localStorage = { getItem: () => JSON.stringify({ position: 'custom', x }) }
+    const panel = t.slots.get('settings.section').render()
+    const input = panel.children.find(c => c?.tag === 'section').children[2].children[1]
+    assert.equal(input.props.style['--fill'], 'calc(' + x + '% + ' + offset + 'px)')
+  }
+})
+
+test('orange accents match the reference text in both palettes and the plugin icon', () => {
+  const { tokens } = mount()
+  for (const token of ['--nier-alert', '--dsw-alias-link', '--dsw-focus-ring-color', '--dsw-alias-state-warn-primary']) {
+    for (const scheme of ['light', 'dark']) assert.equal(tokens[token][scheme], '#77422a')
+  }
+  assert.match(readFileSync(new URL('../icon.svg', import.meta.url), 'utf8'), /fill="#77422a"/)
 })

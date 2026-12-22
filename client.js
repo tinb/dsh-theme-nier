@@ -26,11 +26,15 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
 
     // --- Palettes ----------------------------------------------------------
+    const ORANGE = '#77422a';
+    const orangeRGB = ORANGE.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+    const orangeTint = alpha => 'rgba(' + orangeRGB.join(', ') + ', ' + alpha + ')';
+
     // Light: the classic warm beige menu paper.
     const LIGHT = {
       bgBase: '#d1cdb7',
       bgDocPreview: '#c7c3ac',
-      bgDocSelection: 'rgba(157, 74, 44, 0.22)',
+      bgDocSelection: orangeTint(0.22),
       bgPresentation: '#1b1a15',
       labelDocPreview: '#5f5a4e',
       bgLayer1: '#d8d4bf',
@@ -56,7 +60,7 @@ window.__ModuleLoader__.load({
       line4: 'rgba(69, 65, 58, 0.30)',
       lineSelected: '#8a8168',
       brandInv: '#2b2922',
-      brandNew: '#9d4a2c',
+      brandNew: ORANGE,
       brand: '#3f3b31',
       brandText: '#3f3b31',
       btnContrast: '#5f5a4e',
@@ -66,15 +70,15 @@ window.__ModuleLoader__.load({
       btnGhostBorder: '#948d79',
       btnGhostFill: '#cbc7b0',
       btnGhostHover: '#c4c0a9',
-      btnInfoFill: '#8a4a30',
-      btnInfoHover: '#9d5838',
+      btnInfoFill: ORANGE,
+      btnInfoHover: orangeTint(0.86),
       btnPrimaryDimmed: '#c9c5ae',
       btnPrimaryFill: '#3f3b31',
       btnPrimaryHover: '#55503f',
       cardFill: '#d6d2bd',
       cardFillHover: '#cfcbb4',
       cardTile: 'rgba(216, 212, 191, 0.5)',
-      chartMsg: '#9d4a2c',
+      chartMsg: ORANGE,
       chartSys: '#948d79',
       chartTools: '#6f6b54',
       hcBg: '#33312a',
@@ -82,7 +86,7 @@ window.__ModuleLoader__.load({
       hcSec: '#c9c3ad',
       hcTer: '#a39c86',
       hcDone: '#b08a4a',
-      hcErr: '#c97350',
+      hcErr: ORANGE,
       illBg: '#d8d4bf',
       illBacking: '#b9b39c',
       illDetail: '#b9b39c',
@@ -90,20 +94,20 @@ window.__ModuleLoader__.load({
       illShadow: '#cbc7b0',
       illSurface: '#cdc9b3',
       hovActive: 'rgba(69, 65, 58, 0.10)',
-      hovHoverAccent: 'rgba(157, 74, 44, 0.14)',
-      hovDanger: 'rgba(162, 65, 42, 0.08)',
+      hovHoverAccent: orangeTint(0.14),
+      hovDanger: orangeTint(0.08),
       hovHoverSolid: '#cfcbb4',
       hovHover: 'rgba(69, 65, 58, 0.06)',
       jsonHover: 'rgba(69, 65, 58, 0.05)',
       jsonIcon: '#6f6959',
-      jsonKeyword: '#7a4a2a',
-      jsonNumber: '#7a4a2a',
+      jsonKeyword: ORANGE,
+      jsonNumber: ORANGE,
       jsonProperty: '#6f5a52',
       jsonPunct: '#3f3b31',
-      jsonString: '#9d4a2c',
+      jsonString: ORANGE,
       labelCaption: '#786f5b',
-      labelDeepDiving: '#8a5a34',
-      labelDeepDivingShimmer: '#b98a5e',
+      labelDeepDiving: ORANGE,
+      labelDeepDivingShimmer: orangeTint(0.65),
       labelDimmed: '#b4ae98',
       labelOnColor: '#e8e4d0',
       labelPrimaryBluish: '#3f3b31',
@@ -115,7 +119,7 @@ window.__ModuleLoader__.load({
       labelShimmer: 'rgba(69, 65, 58, 0.30)',
       labelTertiary: '#5f5949',
       menuIcon: '#4a463a',
-      link: '#7f3f24',
+      link: ORANGE,
       mdCitation: '#c9c5ae',
       mdBanner: '#d0ccb6',
       mdBlock: '#cac6b0',
@@ -128,42 +132,42 @@ window.__ModuleLoader__.load({
       sbBg2: '#bdb9a2',
       sbHover1: '#aca890',
       sbHover2: '#aca890',
-      bizPrimary: '#7f3f24',
+      bizPrimary: ORANGE,
       bizTertiary: '#dcd1b8',
       diffAdd: 'rgba(95, 107, 63, 0.12)',
-      diffDel: 'rgba(162, 65, 42, 0.10)',
+      diffDel: orangeTint(0.10),
       fdAddedBg: '#cbd2bb',
       fdAddedGutter: '#d3d8c4',
       fdAddedMarker: '#5f6b3f',
       fdDeletedBg: '#dfcabd',
       fdDeletedGutter: '#e7d6cc',
-      fdDeletedMarker: '#a2412a',
+      fdDeletedMarker: ORANGE,
       donePrimary: '#715426',
-      errPrimary: '#9a3d26',
-      errSecondary: '#8f4728',
+      errPrimary: ORANGE,
+      errSecondary: ORANGE,
       idle: '#bcb6a0',
       succPrimary: '#4f5a33',
       succSecondary: '#66743f',
       succTertiary: '#dbe0cb',
-      warnLabel: '#7c4f20',
-      warnPrimary: '#86531f',
-      warnSecondary: '#96622c',
+      warnLabel: ORANGE,
+      warnPrimary: ORANGE,
+      warnSecondary: ORANGE,
       warnTertiary: '#e7dcc4',
       switchThumb: '#f0ecd8',
-      toastAction: '#c97350',
+      toastAction: ORANGE,
       toastBg: '#33312a',
       toastLabel: '#f0ecd8',
       tipBg: '#33312a',
       tipKey: '#4a473b',
       tipLabel: '#f0ecd8',
-      trajectory: '#9d4a2c',
+      trajectory: ORANGE,
       turnBg: '#cac6b0',
       turnBgHover: 'rgba(69, 65, 58, 0.06)',
       bubbleHi: '#bcb499',
       bubble: '#c9c2a8',
       uploadTrack: 'rgba(0, 0, 0, 0.08)',
       guideHero: '#c4c0a9',
-      sidebarFlash: '#9d4a2c',
+      sidebarFlash: ORANGE,
       inputMajor: '#dcd8c3',
       loginInput: '#d6d2bd',
       menuFill: 'rgba(216, 212, 191, 0.72)',
@@ -176,14 +180,14 @@ window.__ModuleLoader__.load({
       specificTip: '#cfcbb4',
       settingsCardFill: '#cfcbb4',
       settingsCardStroke: 'rgba(69, 65, 58, 0.16)',
-      focusRing: '#8a4527',
-      // yorha-archive derived: 0.3rem grid line, two-tone button sweep, alert red.
+      focusRing: ORANGE,
+      // yorha-archive derived: 0.3rem grid line, two-tone button sweep, burnt orange.
       nierGridLine: '#ccc8b1',
       nierBtnA: '#b4af9a',
       nierBtnB: '#57544a',
       nierBtnText: '#57544a',
       nierBtnTextHover: '#b4af9a',
-      nierAlert: '#cd664d',
+      nierAlert: ORANGE,
       nierStrip: '#4e4b42',
       nierOlive: '#4e4b42',
       nierOliveShimmer: '#6d6959',
@@ -196,7 +200,7 @@ window.__ModuleLoader__.load({
     const DARK = {
       bgBase: '#211f1a',
       bgDocPreview: '#1b1a15',
-      bgDocSelection: 'rgba(201, 115, 80, 0.28)',
+      bgDocSelection: orangeTint(0.28),
       bgPresentation: '#0f0e0b',
       labelDocPreview: '#bcb6a0',
       bgLayer1: '#2b2922',
@@ -222,7 +226,7 @@ window.__ModuleLoader__.load({
       line4: 'rgba(217, 212, 192, 0.28)',
       lineSelected: '#8a8168',
       brandInv: '#d9d4c0',
-      brandNew: '#c97350',
+      brandNew: ORANGE,
       brand: '#d9d4c0',
       brandText: '#d9d4c0',
       btnContrast: '#d9d4c0',
@@ -232,15 +236,15 @@ window.__ModuleLoader__.load({
       btnGhostBorder: '#797263',
       btnGhostFill: '#3b382c',
       btnGhostHover: '#454237',
-      btnInfoFill: '#9c5030',
-      btnInfoHover: '#8f4a2a',
+      btnInfoFill: ORANGE,
+      btnInfoHover: orangeTint(0.86),
       btnPrimaryDimmed: '#3b382c',
       btnPrimaryFill: '#d9d4c0',
       btnPrimaryHover: '#c9c3ac',
       cardFill: '#2b2922',
       cardFillHover: '#333026',
       cardTile: 'rgba(217, 212, 192, 0.05)',
-      chartMsg: '#c97350',
+      chartMsg: ORANGE,
       chartSys: '#9c9580',
       chartTools: '#9a8f6a',
       hcBg: '#2b2922',
@@ -248,7 +252,7 @@ window.__ModuleLoader__.load({
       hcSec: '#c9c3ad',
       hcTer: '#a39c86',
       hcDone: '#c0a15e',
-      hcErr: '#cf6a4e',
+      hcErr: ORANGE,
       illBg: '#2b2922',
       illBacking: '#3b382c',
       illDetail: '#797263',
@@ -256,20 +260,20 @@ window.__ModuleLoader__.load({
       illShadow: '#3b382c',
       illSurface: '#454237',
       hovActive: 'rgba(217, 212, 192, 0.14)',
-      hovHoverAccent: 'rgba(201, 115, 80, 0.20)',
-      hovDanger: 'rgba(207, 106, 78, 0.15)',
+      hovHoverAccent: orangeTint(0.20),
+      hovDanger: orangeTint(0.15),
       hovHoverSolid: '#3b382c',
       hovHover: 'rgba(217, 212, 192, 0.08)',
       jsonHover: 'rgba(217, 212, 192, 0.05)',
       jsonIcon: '#9c9580',
-      jsonKeyword: '#d7a26e',
-      jsonNumber: '#d7a26e',
+      jsonKeyword: ORANGE,
+      jsonNumber: ORANGE,
       jsonProperty: '#c9a58a',
       jsonPunct: '#d9d4c0',
-      jsonString: '#cf8a63',
+      jsonString: ORANGE,
       labelCaption: '#8a8470',
-      labelDeepDiving: '#c98a5a',
-      labelDeepDivingShimmer: '#e0a878',
+      labelDeepDiving: ORANGE,
+      labelDeepDivingShimmer: orangeTint(0.65),
       labelDimmed: '#4c4838',
       labelOnColor: '#e8e4d0',
       labelPrimaryBluish: '#d9d4c0',
@@ -281,7 +285,7 @@ window.__ModuleLoader__.load({
       labelShimmer: 'rgba(240, 236, 216, 0.45)',
       labelTertiary: '#9c9580',
       menuIcon: '#d9d4c0',
-      link: '#d98a63',
+      link: ORANGE,
       mdCitation: '#333026',
       mdBanner: '#2b2922',
       mdBlock: '#26241d',
@@ -294,35 +298,35 @@ window.__ModuleLoader__.load({
       sbBg2: '#5a5540',
       sbHover1: '#5a5540',
       sbHover2: '#6a6450',
-      bizPrimary: '#c97350',
+      bizPrimary: ORANGE,
       bizTertiary: '#3a332a',
       diffAdd: 'rgba(95, 120, 70, 0.16)',
-      diffDel: 'rgba(207, 106, 78, 0.14)',
+      diffDel: orangeTint(0.14),
       fdAddedBg: '#2b3427',
       fdAddedGutter: '#222a1e',
       fdAddedMarker: '#6ba85a',
       fdDeletedBg: '#3a2a24',
       fdDeletedGutter: '#2b1f1a',
-      fdDeletedMarker: '#cf6a4e',
+      fdDeletedMarker: ORANGE,
       donePrimary: '#c0a15e',
-      errPrimary: '#dd8a6e',
-      errSecondary: '#dd8a6e',
+      errPrimary: ORANGE,
+      errSecondary: ORANGE,
       idle: '#6a6450',
       succPrimary: '#8a9a5f',
       succSecondary: '#9cab6f',
       succTertiary: '#2f3626',
-      warnLabel: '#d0a066',
-      warnPrimary: '#c08a4a',
-      warnSecondary: '#d0a066',
+      warnLabel: ORANGE,
+      warnPrimary: ORANGE,
+      warnSecondary: ORANGE,
       warnTertiary: '#3a3327',
       switchThumb: '#6a6450',
-      toastAction: '#e0a878',
+      toastAction: ORANGE,
       toastBg: '#33312a',
       toastLabel: '#f0ecd8',
       tipBg: '#3a372c',
       tipKey: '#524e3f',
       tipLabel: '#f0ecd8',
-      trajectory: '#c97350',
+      trajectory: ORANGE,
       turnBg: 'rgba(217, 212, 192, 0.08)',
       turnBgHover: 'rgba(217, 212, 192, 0.14)',
       bubbleHi: '#4a463a',
@@ -342,13 +346,13 @@ window.__ModuleLoader__.load({
       specificTip: '#333026',
       settingsCardFill: '#333026',
       settingsCardStroke: 'rgba(217, 212, 192, 0.16)',
-      focusRing: '#d98a63',
+      focusRing: ORANGE,
       nierGridLine: '#322f27',
       nierBtnA: '#3b382c',
       nierBtnB: '#c9c4ae',
       nierBtnText: '#d9d4c0',
       nierBtnTextHover: '#1b1a15',
-      nierAlert: '#e08566',
+      nierAlert: ORANGE,
       nierStrip: '#2b2922',
       nierOlive: '#b9b498',
       nierOliveShimmer: '#dcd8bc',
@@ -571,9 +575,13 @@ window.__ModuleLoader__.load({
     const PAPER = '.mP3x-q_frame,:where([class*="_frame"]:has([class*="_centerCol"])),.mP3x-q_centerCol,.mP3x-q_bottomRow,[class*="_centerCol"],[class*="_bottomRow"]';
     const SIDEBAR = '[data-sidebar-scrollport]';
     const SESSION_ROW = '[data-row-key^="session:"]';
+    const MOVING = '.nier-position input:is(:active,[data-moving])';
+    const MOVE_PANEL = '[data-shortcut-modal="settings"]:has(' + MOVING + ')';
     const SETTINGS_ACTION = '.nier-actions button,.nier-actions a.nier-star';
-    const SWEEP_BUTTON = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],' + SETTINGS_ACTION + ')';
-    const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(' + SETTINGS_ACTION + '):focus-visible):not(:disabled)';
+    const POSITION_ROW = '.nier-position .nier-time';
+    const BUTTON_FILL = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],' + SETTINGS_ACTION + ')';
+    const SWEEP_BUTTON = ':is(' + BUTTON_FILL + ',' + POSITION_ROW + ')';
+    const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(' + POSITION_ROW + '):focus-within,:where(' + SETTINGS_ACTION + '):focus-visible):not(:disabled)';
     const FRAME_CSS = [
       '.nier-frame{position:fixed;inset:0;pointer-events:none;overflow:hidden;',
       '  animation:nier-frame-fade .9s ease both;}',
@@ -607,8 +615,21 @@ window.__ModuleLoader__.load({
       '  font:700 10px/12px Consolas,monospace;letter-spacing:calc(6.2px - 1ch);color:var(--nier-olive);background:none;',
       '  transform-origin:top left;transform:scale(.375,.388889);pointer-events:none;}',
       '.nier-ascii:has(> .nier-bloom){opacity:.84;}',
-      '.nier-ascii .nier-bloom{margin-top:68px;}',
+      '.nier-ascii .nier-bloom{position:absolute;top:var(--nier-flower-top,68px);left:0;margin:0;}',
       '.nier-sample .nier-bloom{transform-origin:center;transform:scale(.375,.388889);margin:-190px -175px;}',
+      // Keep the mask hit target and the active controls, but reveal the artwork underneath.
+      '[role="presentation"]:has(> [data-shortcut-modal="settings"] ' + MOVING + '){background:transparent!important;}',
+      '[role="presentation"]>[aria-hidden="true"]:has(~ [data-shortcut-modal="settings"] ' + MOVING + '){opacity:0!important;backdrop-filter:none!important;}',
+      // Visibility preserves layout and lets the slider rows remain visible independently.
+      MOVE_PANEL + '{visibility:hidden!important;}',
+      '.nier-position .nier-time{box-sizing:border-box;gap:0;flex-wrap:nowrap;align-items:stretch;margin:18px 0;border:1px solid var(--nier-olive);cursor:pointer;background:var(--nier-btn-a);color:var(--nier-btn-text);}',
+      '.nier-position .nier-time span{padding:6px 12px;background:var(--nier-btn-b);color:var(--nier-btn-text-hover);}',
+      '.nier-position .nier-time output{padding:6px 12px;font-variant-numeric:tabular-nums;}',
+      '.nier-position .nier-time input[type=range]{min-width:0;border:none;padding:0;margin:0;appearance:none;cursor:pointer;direction:ltr;',
+      '  background:linear-gradient(90deg,var(--nier-btn-b) var(--fill),var(--nier-btn-a) var(--fill));}',
+      '.nier-position input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--nier-btn-text-hover) var(--fill),var(--nier-btn-text) var(--fill));}',
+      '.nier-position input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:18px;margin-top:-8px;background:var(--nier-alert);border-radius:0;}',
+      MOVE_PANEL + ' .nier-position .nier-time{visibility:visible!important;}',
       '.nier-options{padding:16px;line-height:1.6;color:var(--nier-olive);}',
       '.nier-options p{font-size:13px;margin:8px 0;}',
       '.nier-sample{display:grid;place-items:center;min-height:240px;background:var(--dsw-alias-settings-card-fill);margin:16px 0;}',
@@ -652,7 +673,8 @@ window.__ModuleLoader__.load({
       // yorha-archive button language: square, 200%-wide two-tone gradient that
       // slides on hover, 2px rules that grow above/below (translate ±8px),
       // transition .2s linear, disabled dimmed to .6.
-      `${SWEEP_BUTTON}{position:relative;border-radius:0!important;letter-spacing:.02em;`,
+      `${SWEEP_BUTTON}{position:relative;border-radius:0!important;letter-spacing:.02em;}`,
+      `${BUTTON_FILL}{`,
       '  background-image:linear-gradient(90deg,var(--nier-btn-a) 50%,var(--nier-btn-a) 50%,var(--nier-btn-b) 50%,var(--nier-btn-b) 100%)!important;',
       '  background-size:200% 100%!important;background-position:0 0!important;',
       '  color:var(--nier-btn-text)!important;',
@@ -661,8 +683,8 @@ window.__ModuleLoader__.load({
       '  background:var(--nier-rule-ink,var(--nier-btn-b));transition:height .2s linear,transform .2s linear;pointer-events:none;}',
       `${SWEEP_BUTTON}::before{top:0;}`,
       `${SWEEP_BUTTON}::after{bottom:0;}`,
-      `${SWEEP_ACTIVE}{background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}`,
-      `${SWEEP_ACTIVE} *{color:var(--nier-btn-text-hover)!important;}`,
+      `${SWEEP_ACTIVE}:not(:where(${POSITION_ROW})){background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}`,
+      `${SWEEP_ACTIVE}:not(:where(${POSITION_ROW})) *{color:var(--nier-btn-text-hover)!important;}`,
       // Keep the Ctrl+N shortcut hint on the New Session button plain (no keycap boxes) and crisp against the hover sweep.
       ':is(button[class*="_newSession"],[class*="_newSessionRow"]) :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i],[class*="key" i]){background:transparent!important;border:0!important;box-shadow:none!important;}',
       ':is(button[class*="_newSession"]:hover:not(:disabled) :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i],[class*="key" i],[class*="hint" i],[class*="accel" i],span:last-of-type),[class*="_newSessionRow"]:hover :is(kbd,[class*="shortcut" i],[class*="hotkey" i],[class*="kbd" i])){color:var(--dsw-alias-label-primary-inverted)!important;}',
@@ -1171,6 +1193,13 @@ window.__ModuleLoader__.load({
 
     // Only the converted grid is persisted. The source bitmap never leaves this tab.
     const ART_KEY = 'dsh-theme-nier.art.v1';
+    const ART_PREVIEW = 'dsh-theme-nier:position-preview';
+    let previewingPosition = false;
+    function previewPosition(active) {
+      if (active === previewingPosition) return;
+      previewingPosition = active;
+      window.dispatchEvent(new Event(ART_PREVIEW));
+    }
     const ART_CHANGE = 'dsh-theme-nier:art';
     const SHADES = ' .:-=+*#%@';
     const COLS = 60;
@@ -1186,6 +1215,28 @@ window.__ModuleLoader__.load({
           [...row].every(ch => SHADES.includes(ch))) && rows.some(row => row.trim());
     }
 
+    const POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'custom'];
+    const percent = (n, fallback) => Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : fallback;
+
+    // Presets keep the original inset. Custom coordinates span the full travel.
+    function placement(position, x, y) {
+      const custom = position === 'custom';
+      const horizontal = custom ? x : position.endsWith('left') ? 0 : 100;
+      const vertical = custom ? y : position.startsWith('top') ? 0 : 100;
+      const inset = (axis, size, margin) => {
+        const distance = 'max(0px, 100% - ' + size + 'px)';
+        if (custom) return 'calc(' + distance + ' * ' + axis / 100 + ')';
+        return axis ? 'max(0px, 100% - ' + (size + margin) + 'px)' : 'min(' + margin + 'px, ' + distance + ')';
+      };
+      return {
+        style: { left: inset(horizontal, 210, 12), right: 'auto', '--nier-flower-top': inset(vertical, 243, 68) },
+        rainY: height => {
+          const travel = Math.max(0, height - ROWS * 7);
+          return custom ? travel * vertical / 100 : vertical ? Math.max(0, travel - 80) : Math.min(80, travel);
+        },
+      };
+    }
+
     function readArt() {
       let value;
       try {
@@ -1195,6 +1246,8 @@ window.__ModuleLoader__.load({
       const grids = Array.isArray(value?.images) ? value.images : [value?.rows];
       const images = grids.filter(validGrid);
       return {
+        position: POSITIONS.includes(value?.position) ? value.position : 'top-right',
+        x: percent(value?.x, 100), y: percent(value?.y, 0),
         images, rain: images.length > 0 && value.rain === true,
         interval: validSeconds(value?.interval) ? value.interval : DEFAULT_SECONDS,
         rotation: validSeconds(value?.rotation) ? value.rotation : DEFAULT_SECONDS,
@@ -1429,9 +1482,9 @@ window.__ModuleLoader__.load({
     }
 
     function Artwork() {
-      const { rain, images, rotation, interval } = useArt();
-      return rain ? h(YorhaAscii, { images, interval }) :
-        h('div', { className: 'nier-ascii', 'aria-hidden': true }, h(Flower, { rotation }));
+      const { rain, images, rotation, interval, position, x, y } = useArt();
+      return rain ? h(YorhaAscii, { images, interval, position, x, y }) :
+        h('div', { className: 'nier-ascii', style: placement(position, x, y).style, 'aria-hidden': true }, h(Flower, { rotation }));
     }
 
     // The live renderer positions glyphs individually. Do the same in Settings
@@ -1456,7 +1509,9 @@ window.__ModuleLoader__.load({
 
     const ART_MESSAGES = {
       zh: {
-        heading: "右上角装饰",
+        heading: "装饰",
+        position: "装饰位置", positions: ["左上","右上","左下","右下","自定义"],
+        horizontal: "水平", vertical: "垂直",
         flower: "旋转白花",
         rain: "字符雨",
         add: "添加图片",
@@ -1476,7 +1531,9 @@ window.__ModuleLoader__.load({
         star: "去 GitHub 点星",
       },
       en: {
-        heading: "Upper-right decoration",
+        heading: "Decoration",
+        position: "Position", positions: ["Top left","Top right","Bottom left","Bottom right","Custom"],
+        horizontal: "Horizontal", vertical: "Vertical",
         flower: "Spinning flower",
         rain: "ASCII rain",
         add: "Add images",
@@ -1496,7 +1553,9 @@ window.__ModuleLoader__.load({
         star: "Star on GitHub",
       },
       ja: {
-        heading: "右上の装飾",
+        heading: "装飾",
+        position: "表示位置", positions: ["左上","右上","左下","右下","カスタム"],
+        horizontal: "水平", vertical: "垂直",
         flower: "回転する白い花",
         rain: "文字の雨",
         add: "画像を追加",
@@ -1516,7 +1575,9 @@ window.__ModuleLoader__.load({
         star: "GitHub でスターを付ける",
       },
       es: {
-        heading: "Decoración superior derecha",
+        heading: "Decoración",
+        position: "Posición", positions: ["Arriba izquierda","Arriba derecha","Abajo izquierda","Abajo derecha","Personalizada"],
+        horizontal: "Horizontal", vertical: "Vertical",
         flower: "Flor giratoria",
         rain: "Lluvia ASCII",
         add: "Añadir imágenes",
@@ -1536,7 +1597,9 @@ window.__ModuleLoader__.load({
         star: "Dar una estrella en GitHub",
       },
       fr: {
-        heading: "Décoration en haut à droite",
+        heading: "Décoration",
+        position: "Position", positions: ["En haut à gauche","En haut à droite","En bas à gauche","En bas à droite","Personnalisée"],
+        horizontal: "Horizontal", vertical: "Vertical",
         flower: "Fleur en rotation",
         rain: "Pluie ASCII",
         add: "Ajouter des images",
@@ -1556,7 +1619,9 @@ window.__ModuleLoader__.load({
         star: "Donner une étoile sur GitHub",
       },
       de: {
-        heading: "Dekoration oben rechts",
+        heading: "Dekoration",
+        position: "Position", positions: ["Oben links","Oben rechts","Unten links","Unten rechts","Benutzerdefiniert"],
+        horizontal: "Horizontal", vertical: "Vertikal",
         flower: "Drehende Blume",
         rain: "ASCII-Regen",
         add: "Bilder hinzufügen",
@@ -1576,7 +1641,9 @@ window.__ModuleLoader__.load({
         star: "Auf GitHub einen Stern geben",
       },
       ru: {
-        heading: "Украшение в правом верхнем углу",
+        heading: "Украшение",
+        position: "Положение", positions: ["Слева вверху","Справа вверху","Слева внизу","Справа внизу","Вручную"],
+        horizontal: "По горизонтали", vertical: "По вертикали",
         flower: "Вращающийся цветок",
         rain: "ASCII-дождь",
         add: "Добавить изображения",
@@ -1596,7 +1663,9 @@ window.__ModuleLoader__.load({
         star: "Поставить звезду на GitHub",
       },
       pt: {
-        heading: "Decoração no canto superior direito",
+        heading: "Decoração",
+        position: "Posição", positions: ["Superior esquerdo","Superior direito","Inferior esquerdo","Inferior direito","Personalizada"],
+        horizontal: "Horizontal", vertical: "Vertical",
         flower: "Flor giratória",
         rain: "Chuva ASCII",
         add: "Adicionar imagens",
@@ -1635,7 +1704,7 @@ window.__ModuleLoader__.load({
           window.removeEventListener('languagechange', sync);
         };
       }, []);
-      const { rain, images, rotation, interval } = useArt();
+      const { rain, images, rotation, interval, position, x, y } = useArt();
       const [notice, notify] = React.useState('');
       const [busy, setBusy] = React.useState(false);
       const [index, select] = React.useState(0);
@@ -1709,6 +1778,34 @@ window.__ModuleLoader__.load({
             } else if (n !== value && !save({ [key]: n })) el.value = value;
           },
         }), msg.seconds);
+      React.useEffect(() => {
+        const stop = () => previewPosition(false);
+        const events = ['pointerup', 'pointercancel', 'blur'];
+        for (const event of events) window.addEventListener(event, stop, true);
+        return () => {
+          for (const event of events) window.removeEventListener(event, stop, true);
+          stop();
+        };
+      }, []);
+      const stopMoving = e => {
+        e.currentTarget.removeAttribute('data-moving');
+        previewPosition(false);
+      };
+      const slider = (key, label, value) => h('label', { className: 'nier-time' },
+        h('span', null, label), h('input', {
+          type: 'range', min: 0, max: 100, step: 0.1, value, disabled: busy,
+          onPointerDown: () => previewPosition(true),
+          onKeyDown: e => {
+            if (/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(e.key)) {
+              previewPosition(true);
+              e.currentTarget.setAttribute('data-moving', '');
+            }
+          },
+          onKeyUp: stopMoving, onBlur: stopMoving,
+          // The 10px thumb travels from 5px to width - 5px.
+          style: { flex: 1, '--fill': 'calc(' + value + '% + ' + (5 - value / 10).toFixed(2) + 'px)' },
+          onChange: e => save({ [key]: e.currentTarget.valueAsNumber }),
+        }), h('output', { style: { minWidth: '5em', textAlign: 'right' } }, value + '%'));
       return h('section', { className: 'nier-options' },
         h('h3', null, msg.heading),
         h('div', { className: 'nier-sample' }, rain ? h(ArtPreview, { rows: images[current] }) : h(Flower, { rotation })),
@@ -1722,6 +1819,12 @@ window.__ModuleLoader__.load({
           images.length > 0 && button(msg.rain, () => save({ rain: true }), rain),
           button(msg.add, () => input.current.click())),
         h('input', { ref: input, type: 'file', multiple: true, hidden: true, accept: 'image/png,image/jpeg,image/webp', onChange: choose }),
+        h('section', { className: 'nier-position' },
+          h('h4', null, msg.position),
+          h('div', { className: 'nier-actions' },
+            ...POSITIONS.map((id, i) => button(msg.positions[i], () => save({ position: id }), position === id))),
+          position === 'custom' && slider('x', msg.horizontal, x),
+          position === 'custom' && slider('y', msg.vertical, y)),
         seconds('interval', msg.interval, interval),
         seconds('rotation', msg.rotation, rotation),
         h('p', null, msg.timing),
@@ -1735,7 +1838,12 @@ window.__ModuleLoader__.load({
           }, '★ ' + msg.star + ' ↗')));
     }
 
-    function YorhaAscii({ images, interval = DEFAULT_SECONDS }) {
+    function YorhaAscii({ images, interval = DEFAULT_SECONDS, position = 'top-right', x = 100, y = 0 }) {
+      const { style, rainY } = placement(position, x, y);
+      const moveRef = React.useRef(null);
+      React.useEffect(() => {
+        if (typeof moveRef.current === 'function') moveRef.current(rainY);
+      }, [position, x, y]);
       const canvasRef = React.useRef(null);
       React.useEffect(() => {
         const canvas = canvasRef.current;
@@ -1749,8 +1857,7 @@ window.__ModuleLoader__.load({
         const scale = Math.min(window.devicePixelRatio || 1, 2);
         const viewW = width;
         let viewH = document.documentElement.clientHeight || window.innerHeight;
-        const originY = 80;
-        const artBandCssH = originY + ROWS * cellH + 40;
+        let originY = rainY(viewH);
         // Even physical sprite dimensions keep half-sizes integer so glyphs
         // blit at 1:1 physical pixel coordinates without subpixel blur.
         const spriteW = Math.ceil(4 * scale) * 2;
@@ -1815,7 +1922,7 @@ window.__ModuleLoader__.load({
         const settledCanvas = document.createElement('canvas');
         const settledCtx = settledCanvas.getContext('2d');
         const ensureSettledCanvas = () => {
-          const settledH = Math.max(1, Math.round(Math.min(viewH, artBandCssH) * scale));
+          const settledH = Math.max(1, Math.round(Math.min(viewH, originY + ROWS * cellH + 40) * scale));
           if (settledCanvas.width !== canvas.width || settledCanvas.height !== settledH) {
             settledCanvas.width = canvas.width;
             settledCanvas.height = settledH;
@@ -1932,7 +2039,7 @@ window.__ModuleLoader__.load({
         };
 
         const scheduleRefresh = () => {
-          if (disposed || reduced) return;
+          if (disposed || reduced || previewingPosition) return;
           if (refreshTimer) window.clearTimeout(refreshTimer);
           refreshTimer = window.setTimeout(() => {
             refreshTimer = 0;
@@ -2175,39 +2282,62 @@ window.__ModuleLoader__.load({
           }
         };
 
-        const syncMotion = () => {
-          if (disposed) return;
-          reduced = Boolean(motion?.matches);
-          if (!reduced) return startCycle(false);
+        const showStill = () => {
           if (raf) window.cancelAnimationFrame(raf);
           if (refreshTimer) window.clearTimeout(refreshTimer);
           refreshTimer = 0;
           pendingRefresh = false;
           finishCycle();
         };
+        const syncMotion = () => {
+          if (disposed) return;
+          reduced = Boolean(motion?.matches);
+          if (reduced || previewingPosition) showStill();
+          else startCycle(false);
+        };
+        const syncPreview = () => {
+          if (previewingPosition) showStill();
+          else scheduleRefresh();
+        };
+        window.addEventListener(ART_PREVIEW, syncPreview);
         motion?.addEventListener('change', syncMotion);
         syncMotion();
 
+        let resolveY = rainY;
+        const reposition = next => {
+          if (next) resolveY = next;
+          originY = resolveY(viewH);
+          // Falling and landed lists share the same cells. Preserve animation timing.
+          for (const group of [cells, waitingPrev, washingPrev]) {
+            for (const cell of group) {
+              cell.y = originY + cell.oy;
+              cell.dy = Math.round(cell.y * scale) - halfSpriteH;
+            }
+          }
+          if (next) return showStill();
+          if (washing) {
+            for (let i = 0; i < waitingPrev.length; i += 1) {
+              waitingPrev[i].fadeDist = Math.max(120, viewH - waitingPrev[i].y);
+            }
+            for (let i = 0; i < washingPrev.length; i += 1) {
+              washingPrev[i].fadeDist = Math.max(120, viewH - washingPrev[i].y);
+            }
+          }
+          computeRainEnd();
+          if (finished) {
+            drawFinal();
+          } else {
+            restampSettled();
+          }
+        };
+        moveRef.current = reposition;
         const onResize = () => {
           if (resizeTimer) window.clearTimeout(resizeTimer);
           resizeTimer = window.setTimeout(() => {
             resizeTimer = 0;
             if (disposed) return;
             fitCanvas();
-            if (washing) {
-              for (let i = 0; i < waitingPrev.length; i += 1) {
-                waitingPrev[i].fadeDist = Math.max(120, viewH - waitingPrev[i].y);
-              }
-              for (let i = 0; i < washingPrev.length; i += 1) {
-                washingPrev[i].fadeDist = Math.max(120, viewH - washingPrev[i].y);
-              }
-            }
-            computeRainEnd();
-            if (finished) {
-              drawFinal();
-            } else {
-              restampSettled();
-            }
+            reposition();
           }, 100);
         };
         const onVisibilityChange = () => {
@@ -2242,6 +2372,8 @@ window.__ModuleLoader__.load({
         });
         return () => {
           disposed = true;
+          moveRef.current = null;
+          window.removeEventListener(ART_PREVIEW, syncPreview);
           if (raf) window.cancelAnimationFrame(raf);
           if (refreshTimer) window.clearTimeout(refreshTimer);
           if (resizeTimer) window.clearTimeout(resizeTimer);
@@ -2254,7 +2386,7 @@ window.__ModuleLoader__.load({
           releaseSettledCanvas();
         };
       }, [images, interval]);
-      return h('div', { className: 'nier-ascii', 'aria-hidden': 'true' },
+      return h('div', { className: 'nier-ascii', style, 'aria-hidden': 'true' },
         h('canvas', { ref: canvasRef }),
       );
     }
@@ -2924,11 +3056,11 @@ window.__ModuleLoader__.load({
       for (const cube of scene.cubes) {
         for (const face of cube.faces) {
           const tone = Math.round(shadow + (highlight - shadow) * (.5 + face.light * .5));
-          const shade = .5 + face.light * .5;
+          const shade = 1 + face.light * .28;
           const blend = (base, orange) => Math.round(base + (orange - base) * cube.glow);
-          const red = blend(tone + 4, 194 + shade * 61);
-          const green = blend(tone, 61 + shade * 106);
-          const blue = blend(tone * .86, 9 + shade * 58);
+          const red = blend(tone + 4, orangeRGB[0] * shade);
+          const green = blend(tone, orangeRGB[1] * shade);
+          const blue = blend(tone * .86, orangeRGB[2] * shade);
           ctx.fillStyle = 'rgb(' + red + ',' + green + ',' + blue + ')';
           ctx.strokeStyle = seam;
           ctx.beginPath();
@@ -2947,10 +3079,10 @@ window.__ModuleLoader__.load({
         const [x, y] = scene.marker;
         ctx.beginPath();
         ctx.arc(x, -y, 1.15 * BALL_SCALE, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff730d';
+        ctx.fillStyle = ORANGE;
         ctx.fill();
         ctx.lineWidth = .42 * BALL_SCALE;
-        ctx.strokeStyle = dark ? '#ffe2b2' : '#733107';
+        ctx.strokeStyle = dark ? DARK.labelPrimary : LIGHT.labelPrimary;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
