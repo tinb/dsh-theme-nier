@@ -275,6 +275,19 @@ test('flower uses seconds per turn and defaults to one minute', () => {
   }
 })
 
+test('slow flower rotations scale down ticks and skip unchanged text', () => {
+  for (const [rotation, expected] of [[12, 1000 / 24], [60, 1000 / 24], [600, 10000 / 24], [86400, 1000]]) {
+    const t = mount({ now: () => 0 })
+    let writes = 0, tick
+    Object.defineProperty(t.el, 'textContent', { set() { writes++ } })
+    t.window.setInterval = (fn, ms) => { tick = fn; assert.equal(ms, expected); return 1 }
+    t.plugin.Flower({ rotation })
+    tick()
+    assert.equal(writes, 1)
+    t.cleanup()
+  }
+})
+
 test('rain waits the configured interval after settling and cancels on unload', () => {
   for (const interval of [undefined, 13]) {
     const t = mount({ now: () => 0 })
@@ -1113,6 +1126,82 @@ test('resolveConversationRoot enforces priority tiers, upgrades provisional host
   )
   assert.match(FRAME_CSS, /body\.nier-theme :is\([^\n]*:where\(\[class\*="_frame"\]:has\(\[class\*="_centerCol"\]\)\)[^\n]*\[data-nier-ascii-host\]\)\{/)
   assert.doesNotMatch(FRAME_CSS, /\[class\*="_centerCol"\] > \[class\*="_root"\]/)
+})
+
+test('sidebar pointer crosses row gaps in both directions without returning to the selection', () => {
+  const t = mountFull()
+  const sidebar = createMockNode('div', { attrs: { 'data-sidebar-scrollport': '' } })
+  const row = top => createMockNode('div', {
+    attrs: { 'data-row-key': 'session:' + top },
+    getBoundingClientRect: () => ({ top, bottom: top + 22, left: 48, right: 168, width: 120, height: 22 }),
+  })
+  const selected = row(40), upper = row(160), lower = row(190)
+  selected.setAttribute('aria-selected', 'true')
+  sidebar.append(selected, upper, lower)
+  t.body.append(sidebar)
+  t.plugin.ConversationPointer()
+  const pointer = t.refNodes[0]
+  const move = (from, to, clientY) => {
+    const send = (type, target, relatedTarget) => {
+      const event = Object.assign(new Event(type), { relatedTarget, clientX: 80, clientY })
+      Object.defineProperty(event, 'target', { value: target })
+      t.document.dispatchEvent(event)
+    }
+    if (from !== to) {
+      send('pointerout', from, to)
+      send('pointerover', to, from)
+    }
+    send('pointermove', to, null)
+    t.flushFrames()
+  }
+  move(sidebar, upper, 170)
+  move(upper, sidebar, 184)
+  assert.match(pointer.style.transform, /,163px,/)
+  move(sidebar, lower, 191)
+  assert.match(pointer.style.transform, /,193px,/)
+  move(lower, sidebar, 186)
+  assert.match(pointer.style.transform, /,193px,/)
+  move(sidebar, upper, 180)
+  assert.match(pointer.style.transform, /,163px,/)
+  move(upper, sidebar, 158)
+  move(sidebar, sidebar, 130)
+  assert.match(pointer.style.transform, /,43px,/)
+  move(sidebar, lower, 200)
+  move(lower, t.body, 213)
+  assert.match(pointer.style.transform, /,43px,/)
+})
+
+test('scroll measures only the two bounding rows until the conversation list changes', () => {
+  const t = mountFull()
+  const sidebar = createMockNode('div', {
+    attrs: { 'data-sidebar-scrollport': '' },
+    getBoundingClientRect: () => ({ top: 0, bottom: 6100, height: 6100, width: 200 }),
+  })
+  let reads = 0
+  const row = top => createMockNode('div', {
+    attrs: { 'data-row-key': 'session:' + top },
+    getBoundingClientRect() {
+      reads++
+      return { left: 48, top, bottom: top + 22, width: 120, height: 22 }
+    },
+  })
+  for (let i = 0; i < 200; i++) sidebar.append(row(i * 30))
+  t.body.append(sidebar)
+  t.plugin.ConversationRules()
+  assert.equal(reads, 200)
+  const scroll = new Event('scroll')
+  Object.defineProperty(scroll, 'target', { value: sidebar })
+  reads = 0
+  t.document.dispatchEvent(scroll)
+  t.flushFrames()
+  assert.equal(reads, 2)
+  const added = row(6000)
+  sidebar.append(added)
+  t.triggerMutation(sidebar, [{ type: 'childList', target: sidebar, addedNodes: [added], removedNodes: [] }])
+  t.document.dispatchEvent(scroll)
+  t.flushFrames()
+  assert.equal(reads, 203)
+  assert.equal(t.refNodes[0].style.height, '6022px')
 })
 
 test('sidebar pointer and rules use zero polling intervals and react to scroll/resize/fonts/ancestry/role-transfer/visibility', () => {

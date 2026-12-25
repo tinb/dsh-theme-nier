@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 1.1.12
+
+- 修复鼠标上下跨过会话行间隙时，侧栏指针短暂跳回已选会话的问题。
+- 单纯滚动时，侧栏双竖线只测量上下边界行。白花慢速旋转时降低刷新频率，画面相同时跳过文字更新。
+- Fixed the sidebar pointer jumping back to the selected conversation when crossing gaps between rows.
+- Scroll updates measure only the rows defining the sidebar lines’ bounds. Slow flower rotations render less often and skip unchanged text.
+
 ## 1.1.11
 
 - 在「设置 → NieR → 装饰位置」中选择四角或自定义水平、垂直位置，默认仍为右上角。字符雨保留整列雨幕。[#1](https://github.com/tinb/dsh-theme-nier/issues/1)

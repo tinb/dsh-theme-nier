@@ -1454,12 +1454,18 @@ window.__ModuleLoader__.load({
         const render = createFlowerRenderer();
         const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
         const period = rotation * 1000;
-        let timer, phase = 0, last;
+        // Keep 24 fps through the default speed, then scale with angular velocity.
+        const tickMs = Math.min(1000, Math.max(1000 / 24, period / (DEFAULT_SECONDS * 24)));
+        let timer, phase = 0, last, lastFrame;
         const tick = () => {
           const now = performance.now();
           phase = (phase + now - last) % period;
           last = now;
-          el.textContent = render(phase * 2 * Math.PI / period);
+          const frame = render(phase * 2 * Math.PI / period);
+          if (lastFrame !== frame) {
+            el.textContent = frame;
+            lastFrame = frame;
+          }
         };
         const sync = () => {
           window.clearInterval(timer);
@@ -1467,7 +1473,7 @@ window.__ModuleLoader__.load({
           if (motion?.matches) phase = 0;
           last = performance.now();
           tick();
-          if (!motion?.matches) timer = window.setInterval(tick, 1000 / 24);
+          if (!motion?.matches) timer = window.setInterval(tick, tickMs);
         };
         sync();
         motion?.addEventListener('change', sync);
@@ -2454,23 +2460,39 @@ window.__ModuleLoader__.load({
             snap();
           });
         };
-        const onOver = (event) => {
-          const row = rowOf(event.target);
-          const sp = sidebarOf(event.target);
-          const inSidebar = !!sp && !!row;
-          const hoverChanged = inSidebar !== hovering;
-          if (inSidebar) target = row;
-          hovering = inSidebar;
-          if (row || hoverChanged || inSidebar) snap();
+        // Bridge the 8px hover-rule area without changing the rows' click targets.
+        const EDGE = 8;
+        let inGap = false;
+        const updateHover = (node, event) => {
+          const sp = sidebarOf(node);
+          const row = sp && rowOf(node);
+          inGap = false;
+          if (row) {
+            if (hovering && target === row) return;
+            target = row;
+            hovering = true;
+          } else {
+            if (!hovering) return;
+            if (sp && target?.isConnected && sidebarOf(target) === sp) {
+              const box = target.getBoundingClientRect();
+              const { clientX: x, clientY: y } = event;
+              if (x >= box.left && x < box.right &&
+                  ((y >= box.top - EDGE && y <= box.top) ||
+                   (y >= box.bottom && y <= box.bottom + EDGE))) {
+                inGap = true;
+                return;
+              }
+            }
+            hovering = false;
+          }
+          scheduleSnap();
         };
+        const onOver = (event) => updateHover(event.target, event);
         const onOut = (event) => {
-          const fromSidebar = !!sidebarOf(event.target);
-          const toSp = sidebarOf(event.relatedTarget);
-          const toSidebar = !!toSp && !!rowOf(event.relatedTarget);
-          if (!hovering && !fromSidebar && !toSidebar) return;
-          if (!rowOf(event.relatedTarget)) target = selectedRow();
-          hovering = toSidebar;
-          snap();
+          if (hovering) updateHover(event.relatedTarget, event);
+        };
+        const onMove = (event) => {
+          if (inGap) updateHover(event.target, event);
         };
         const onClick = (event) => {
           const sp = sidebarOf(event.target);
@@ -2480,6 +2502,7 @@ window.__ModuleLoader__.load({
         };
         document.addEventListener('pointerover', onOver);
         document.addEventListener('pointerout', onOut);
+        document.addEventListener('pointermove', onMove);
         document.addEventListener('click', onClick, { capture: true, passive: true });
         const unsubscribeSidebar = subscribeSidebar((event) => {
           if (event.type === 'sidebar-change') {
@@ -2492,6 +2515,7 @@ window.__ModuleLoader__.load({
         return () => {
           document.removeEventListener('pointerover', onOver);
           document.removeEventListener('pointerout', onOut);
+          document.removeEventListener('pointermove', onMove);
           document.removeEventListener('click', onClick, { capture: true, passive: true });
           unsubscribeSidebar();
           if (raf) window.cancelAnimationFrame(raf);
@@ -2524,6 +2548,7 @@ window.__ModuleLoader__.load({
         let lastY = null;
         let lastH = null;
         let pendingFromScroll = false;
+        let boundsRows = null;
         let raf = 0;
         let clearInstantRaf = 0;
 
@@ -2538,7 +2563,11 @@ window.__ModuleLoader__.load({
         const snapRules = (fromScroll = false) => {
           const sp = getSidebar();
 
-          const nodeList = sp ? sp.querySelectorAll(SESSION_ROW) : [];
+          // Scrolling translates the rows together. Re-read the two extrema,
+          // and rediscover them on any layout or list change.
+          const nodeList = boundsRows || (sp ? sp.querySelectorAll(SESSION_ROW) : []);
+          let first = null;
+          let last = null;
           let top = Infinity;
           let bottom = -Infinity;
           let left = 0;
@@ -2546,11 +2575,15 @@ window.__ModuleLoader__.load({
           for (let i = 0; i < nodeList.length; i += 1) {
             const box = nodeList[i].getBoundingClientRect();
             if (box.width <= 0 || box.height <= 0) continue;
-            if (count === 0) left = box.left;
-            if (box.top < top) top = box.top;
-            if (box.bottom > bottom) bottom = box.bottom;
+            if (box.top < top) { top = box.top; left = box.left; first = nodeList[i]; }
+            if (box.bottom > bottom) { bottom = box.bottom; last = nodeList[i]; }
             count += 1;
           }
+          if (boundsRows && count !== boundsRows.length) {
+            boundsRows = null;
+            return snapRules(fromScroll);
+          }
+          if (!boundsRows && count) boundsRows = first === last ? [first] : [first, last];
 
           if (count === 0) {
             if (clearInstantRaf) {
@@ -2663,6 +2696,7 @@ window.__ModuleLoader__.load({
         };
 
         const unsubscribeSidebar = subscribeSidebar((event) => {
+          if (event.type !== 'scroll') boundsRows = null;
           scheduleSnap(event.type === 'scroll');
         });
         snapRules(false);
