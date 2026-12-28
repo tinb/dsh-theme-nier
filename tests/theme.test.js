@@ -360,6 +360,19 @@ test('NieR settings buttons share the sweep and reduced-motion rules', () => {
   assert.ok(reduced.split('}').some(rule => rule.includes('.nier-actions button') && rule.includes('transition:none')))
 })
 
+test('DSH 0.4 installed, built-in and experimental entries share the sweep without targeting adjacent switches', () => {
+  const css = mount().plugin.FRAME_CSS
+  const entry = '[data-mine-group] [class*="_entryRow"] > button[aria-label]:first-child'
+  const rules = css.split('}').filter(rule => rule.includes(entry))
+  assert.ok(rules.some(rule => rule.includes('--nier-row-gap:2px')))
+  assert.ok(rules.some(rule => rule.includes('transition:background-position .2s')))
+  for (const effect of ['background-position:-100%', '::before{height:2px', '::after{height:2px']) {
+    assert.ok(rules.some(rule => rule.includes(':hover') && rule.includes(':focus-visible') && rule.includes(effect)), effect)
+  }
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)'))
+  assert.ok(reduced.split('}').some(rule => rule.includes(entry) && rule.includes('transition:none')))
+})
+
 const activities = ['thinking', 'searching', 'working', 'connecting']
 
 function seeded() {

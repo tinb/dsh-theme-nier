@@ -582,6 +582,11 @@ window.__ModuleLoader__.load({
     const BUTTON_FILL = ':is(button[class*="_button"]:not([aria-label]),button[class*="_newSession"],button[class*="_primary"],' + SETTINGS_ACTION + ')';
     const SWEEP_BUTTON = ':is(' + BUTTON_FILL + ',' + POSITION_ROW + ')';
     const SWEEP_ACTIVE = SWEEP_BUTTON + ':is(:hover,:where(' + POSITION_ROW + '):focus-within,:where(' + SETTINGS_ACTION + '):focus-visible):not(:disabled)';
+    // Package and item attributes are optional. The first button opens the
+    // entry in every group, before any separate toggle supplied by a plugin.
+    const PLUGIN_ENTRY = '[data-mine-group] [class*="_entryRow"] > button[aria-label]:first-child';
+    const NAV_ROW = ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"],:where(' + PLUGIN_ENTRY + '))';
+    const NAV_ACTIVE = ':is(' + NAV_ROW + ':hover,:where(' + PLUGIN_ENTRY + '):focus-visible)';
     const FRAME_CSS = [
       '.nier-frame{position:fixed;inset:0;pointer-events:none;overflow:hidden;',
       '  animation:nier-frame-fade .9s ease both;}',
@@ -720,20 +725,22 @@ window.__ModuleLoader__.load({
       '  --dsw-alias-label-shimmer:var(--nier-olive-shimmer)!important;}',
       '[data-chat-running] [class*="_runningText"],',
       '[data-chat-running] [class*="_runningIcon"]{color:var(--nier-olive)!important;}',
+      // DSH 0.4 leaves only 2px between plugin entries.
+      `${PLUGIN_ENTRY}{--nier-row-gap:2px;border-radius:0!important;}`,
       // Sidebar conversation rows and secondary menus (settings nav, popup menus):
       // the same two-tone sweep + 2px hover rules.
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]){position:relative;',
+      `${NAV_ROW}{position:relative;`,
       '  background-image:linear-gradient(90deg,transparent 50%,var(--nier-btn-b) 50%,var(--nier-btn-b) 100%)!important;',
       '  background-size:200% 100%!important;background-position:0 0!important;',
       '  transition:background-position .2s linear,color .2s linear!important;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::before,:is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::after{content:"";position:absolute;left:0;width:100%;height:0;',
+      `${NAV_ROW}::before,${NAV_ROW}::after{content:"";position:absolute;left:0;width:100%;height:0;`,
       '  background:var(--nier-btn-b);transition:height .2s linear,transform .2s linear;pointer-events:none;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::before{top:0;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::after{bottom:0;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]):hover{background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]):hover *{color:var(--nier-btn-text-hover)!important;}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]):hover::before{height:2px;transform:translateY(-8px);}',
-      ':is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]):hover::after{height:2px;transform:translateY(8px);}',
+      `${NAV_ROW}::before{top:0;}`,
+      `${NAV_ROW}::after{bottom:0;}`,
+      `${NAV_ACTIVE}{background-position:-100% 0!important;color:var(--nier-btn-text-hover)!important;}`,
+      `${NAV_ACTIVE} *{color:var(--nier-btn-text-hover)!important;}`,
+      `${NAV_ACTIVE}::before{height:2px;transform:translateY(calc(-1 * var(--nier-row-gap,8px)));}`,
+      `${NAV_ACTIVE}::after{height:2px;transform:translateY(var(--nier-row-gap,8px));}`,
       // Sidebar "ongoing" indicator: single mathematically concentric vector SVG
       // on ::before (matching index.js) rotating around exact (50%, 50%) so rings
       // and arc never misalign or wobble.
@@ -757,7 +764,7 @@ window.__ModuleLoader__.load({
       '  .nier-frame__boot{animation:none!important;display:none}',
       '  .nier-pointer,.nier-rules{transition:none!important}',
       `  ${SWEEP_BUTTON},${SWEEP_BUTTON}::before,${SWEEP_BUTTON}::after{transition:none!important}`,
-      '  :is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"]),:is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::before,:is([class*="_sessionRow"],[class*="_navCell"],[role="menuitem"])::after{transition:none!important}',
+      `  ${NAV_ROW},${NAV_ROW}::before,${NAV_ROW}::after{transition:none!important}`,
       '  [class*="_spinner"][data-state="ongoing"],[class*="_spinner"][data-state="ongoing"]::before,[class*="_spinner"][data-state="ongoing"]::after{animation:none!important}}',
     ].join('\n');
 

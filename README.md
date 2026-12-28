@@ -50,7 +50,7 @@
 
 ## 安装
 
-适用于 DSH 的 Web 界面和使用该界面的 Desktop 客户端。开发和手动检查环境为 Windows 上的 DSH Desktop `0.3.0-rc.2`，插件声明的版本范围为 `^0.3.0-rc.2`。请先停用其他会改写配色或运行指示器的插件，避免样式重叠。
+适用于 DSH 的 Web 界面和使用该界面的 Desktop 客户端。主题自 `1.1.15` 起支持 `^0.3.0-rc.2 || ^0.4.0-rc.1`。请先停用其他会改写配色或运行指示器的插件，避免样式重叠。
 
 下方命令以 `desktop` 配置为例。Web 用户请将 `desktop` 换成 `web`，自定义配置请使用实际名称。
 
@@ -62,16 +62,16 @@
 dsh plugin --profile desktop add dsh-theme-nier
 ```
 
-### 从固定提交安装
+### 从固定标签安装
 
 如需固定版本，在 **插件 → 添加插件** 中粘贴下方的 GitHub 地址，或运行后面的终端命令。
 
 ```text
-github:tinb/dsh-theme-nier#61af7ae5d6bdd538ea8c78bc06602a61d73dbfb8
+github:tinb/dsh-theme-nier#v1.1.15
 ```
 
 ```sh
-dsh plugin --profile desktop add github:tinb/dsh-theme-nier#61af7ae5d6bdd538ea8c78bc06602a61d73dbfb8
+dsh plugin --profile desktop add github:tinb/dsh-theme-nier#v1.1.15
 ```
 
 ### 启用主题

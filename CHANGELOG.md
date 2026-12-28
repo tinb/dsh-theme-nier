@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 1.1.15
+
+- 修复 DSH 0.4.0（含 rc.1）因版本声明拒绝加载主题的问题，保留原有的 0.3 支持。
+- 插件页的已安装、内置和实验性条目在鼠标悬停或键盘聚焦时显示横向扫色和上下细线，并遵循系统的减少动态效果设置。
+- Allow DSH 0.4.0 (including rc.1) to load the theme while retaining the existing 0.3 range.
+- Add hover and keyboard focus effects to installed, built-in and experimental plugin entries. The transitions respect reduced motion.
+
 ## 1.1.12
 
 - 修复鼠标上下跨过会话行间隙时，侧栏指针短暂跳回已选会话的问题。
